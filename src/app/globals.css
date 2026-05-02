@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,7 +11,7 @@
     --card-foreground: 0 0% 100%;
     --popover: 245 45% 8%;
     --popover-foreground: 0 0% 100%;
-    --primary: 338 100% 59%; /* IL ROSSO/PINK ORIGINALE #FF2D78 */
+    --primary: 338 100% 59%; /* NEON PINK #FF2D78 */
     --primary-foreground: 0 0% 100%;
     --secondary: 245 30% 12%;
     --secondary-foreground: 0 0% 100%;
@@ -23,9 +24,8 @@
     --border: 338 100% 59% / 0.15;
     --input: 245 30% 15%;
     --ring: 338 100% 59%;
-    --radius: 1.25rem;
+    --radius: 1rem;
 
-    /* Nebulosa ultra-vivida */
     --nebula-1: rgba(255, 45, 120, 0.4);
     --nebula-2: rgba(0, 255, 157, 0.2);
     --nebula-3: rgba(139, 92, 246, 0.3);
@@ -39,7 +39,7 @@
     --card-foreground: 200 40% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 200 40% 15%;
-    --primary: 338 100% 59%; /* Mantiene il pink anche in solarized per brand */
+    --primary: 338 100% 59%;
     --primary-foreground: 0 0% 100%;
     --secondary: 44 20% 88%;
     --secondary-foreground: 200 40% 20%;
@@ -67,6 +67,7 @@
     background-attachment: fixed;
     position: relative;
     overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body::before {
@@ -82,7 +83,7 @@
     background-color: hsl(var(--background));
     animation: nebula-float 30s linear infinite alternate;
     transition: background 0.8s ease-in-out;
-    filter: blur(100px); /* Maggiore sfocatura per eliminare grana */
+    filter: blur(100px);
   }
 }
 
@@ -94,42 +95,43 @@
 
 @layer components {
   .glass-card {
-    @apply backdrop-blur-3xl border rounded-[var(--radius)] transition-all duration-300;
+    @apply backdrop-blur-3xl border transition-all duration-300;
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05);
   }
 
   .theme-solarized .glass-card {
     background: rgba(255, 255, 255, 0.9);
     border-color: rgba(0, 0, 0, 0.05);
-    box-shadow: 0 15px 45px -15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
   }
 
   .neon-glow {
-    box-shadow: 0 0 35px -5px hsl(var(--primary) / 0.5);
+    box-shadow: 0 0 25px -5px hsl(var(--primary) / 0.5);
   }
 
   .neon-text {
-    text-shadow: 0 0 15px hsl(var(--primary) / 0.4);
+    text-shadow: 0 0 12px hsl(var(--primary) / 0.4);
   }
 }
 
-.scrollbar-custom::-webkit-scrollbar {
-  width: 5px;
-}
-.scrollbar-custom::-webkit-scrollbar-track {
-  background: transparent;
-}
-.scrollbar-custom::-webkit-scrollbar-thumb {
-  @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-colors;
-}
-
 @keyframes slide-up {
-  from { transform: translateY(15px); opacity: 0; }
+  from { transform: translateY(10px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
 .animate-slide-up {
   animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }

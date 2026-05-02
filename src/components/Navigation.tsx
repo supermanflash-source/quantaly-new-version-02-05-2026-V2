@@ -1,6 +1,7 @@
+
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
@@ -22,7 +23,9 @@ import {
   ListFilter,
   Layers,
   SearchCode,
-  Share2
+  Share2,
+  Menu,
+  X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -33,6 +36,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const navItems = [
   { icon: Home, label: 'Hub', href: '/' },
@@ -55,7 +59,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 h-screen fixed left-0 top-0 border-r border-white/5 bg-black/40 backdrop-blur-3xl flex flex-col z-50">
+    <aside className="hidden lg:flex w-64 h-screen fixed left-0 top-0 border-r border-white/5 bg-black/40 backdrop-blur-3xl flex-col z-50">
       <div className="p-8">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-xl bg-primary neon-glow flex items-center justify-center transition-all group-hover:scale-105">
@@ -106,50 +110,99 @@ export function Sidebar() {
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
   const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Hub';
 
   return (
-    <header className="h-20 fixed top-0 right-0 left-64 bg-black/20 backdrop-blur-3xl border-b border-white/5 flex items-center justify-between px-10 z-40">
-      <div className="flex items-center gap-5">
-        <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
-          <LayoutGrid className="w-4 h-4 text-white/30" />
+    <header className="h-16 lg:h-20 fixed top-0 right-0 left-0 lg:left-64 bg-black/20 backdrop-blur-3xl border-b border-white/5 flex items-center justify-between px-4 lg:px-10 z-40">
+      <div className="flex items-center gap-3 lg:gap-5">
+        <div className="lg:hidden">
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <button className="p-2 hover:bg-white/5 rounded-lg text-white/60">
+                <Menu className="w-6 h-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 p-0 bg-[#0A0A0A] border-r border-white/5">
+              <div className="p-6 flex flex-col h-full">
+                <div className="flex items-center justify-between mb-8">
+                  <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
+                    <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                      <Zap className="text-white w-5 h-5" fill="white" />
+                    </div>
+                    <span className="text-lg font-black tracking-tighter text-white">QUANTALY</span>
+                  </Link>
+                  <button onClick={() => setIsOpen(false)} className="text-white/40"><X className="w-5 h-5" /></button>
+                </div>
+                <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-custom pr-2">
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        "flex items-center gap-3 px-4 py-3 rounded-xl transition-all",
+                        pathname === item.href ? "bg-primary/10 text-primary" : "text-white/40"
+                      )}
+                    >
+                      <item.icon className="w-4 h-4" />
+                      <span className="font-bold text-xs uppercase">{item.label}</span>
+                    </Link>
+                  ))}
+                </nav>
+                <div className="pt-6 border-t border-white/5 mt-auto">
+                  <Link 
+                    href="/settings" 
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/40 font-bold text-xs uppercase"
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span>Impostazioni</span>
+                  </Link>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
-        <div className="flex flex-col">
-          <span className="text-[8px] font-bold text-primary uppercase tracking-[0.4em]">Sezione</span>
-          <h2 className="text-lg font-black tracking-tight uppercase">{pageTitle}</h2>
+        
+        <div className="hidden lg:flex items-center gap-3 lg:gap-5">
+          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+            <LayoutGrid className="w-4 h-4 text-white/30" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-[8px] font-bold text-primary uppercase tracking-[0.4em]">Sezione</span>
+            <h2 className="text-lg font-black tracking-tight uppercase">{pageTitle}</h2>
+          </div>
+        </div>
+        <div className="lg:hidden text-sm font-black uppercase tracking-widest truncate max-w-[150px]">
+          {pageTitle}
         </div>
       </div>
       
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4 lg:gap-6">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-3 hover:bg-white/5 p-1.5 pr-4 rounded-2xl transition-all outline-none border border-transparent hover:border-white/10 group">
-            <div className="w-10 h-10 rounded-xl border-2 border-primary/30 p-0.5 overflow-hidden shadow-xl">
+          <DropdownMenuTrigger className="flex items-center gap-2 lg:gap-3 hover:bg-white/5 p-1 rounded-xl transition-all outline-none group">
+            <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg lg:rounded-xl border-2 border-primary/30 p-0.5 overflow-hidden shadow-xl">
               <img src="https://picsum.photos/seed/quantaly-user/200/200" className="w-full h-full rounded-lg object-cover" alt="User" />
             </div>
-            <div className="flex flex-col items-start">
-              <span className="text-xs font-bold text-white uppercase tracking-tight">Profilo</span>
-              <span className="text-[8px] font-bold text-primary uppercase tracking-widest">Studente</span>
+            <div className="hidden sm:flex flex-col items-start">
+              <span className="text-[10px] font-black text-white uppercase tracking-tight">Profilo</span>
+              <span className="text-[7px] font-bold text-primary uppercase tracking-widest">Studente</span>
             </div>
-            <ChevronDown className="w-3 h-3 text-white/20 transition-transform group-data-[state=open]:rotate-180" />
+            <ChevronDown className="hidden sm:block w-3 h-3 text-white/20" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64 glass-card border-white/10 mt-4 p-3">
-            <DropdownMenuLabel className="px-3 py-3 flex flex-col gap-1">
-              <span className="text-sm font-black uppercase">Il Tuo Spazio</span>
-              <span className="text-[9px] text-white/30 font-mono tracking-widest uppercase">Privacy locale attiva</span>
+          <DropdownMenuContent align="end" className="w-56 glass-card border-white/10 mt-2 p-2">
+            <DropdownMenuLabel className="px-3 py-2">
+              <span className="text-xs font-black uppercase">Il Tuo Spazio</span>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-white/5 my-2" />
-            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-primary/20 gap-3 group" onClick={() => router.push('/settings')}>
-              <UserIcon className="w-4 h-4 text-white/40 group-hover:text-primary transition-colors" />
-              <span className="font-bold text-[10px] uppercase tracking-widest">Profilo</span>
+            <DropdownMenuSeparator className="bg-white/5" />
+            <DropdownMenuItem className="rounded-lg py-2 cursor-pointer focus:bg-primary/20 gap-3" onClick={() => router.push('/settings')}>
+              <UserIcon className="w-4 h-4 text-white/40" />
+              <span className="font-bold text-[9px] uppercase">Profilo</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-primary/20 gap-3 group" onClick={() => router.push('/settings')}>
-              <Settings className="w-4 h-4 text-white/40 group-hover:text-primary transition-colors" />
-              <span className="font-bold text-[10px] uppercase tracking-widest">Preferenze AI</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-white/5 my-2" />
-            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-destructive/20 text-destructive gap-3 group" onClick={() => router.push('/login')}>
-              <LogOut className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              <span className="font-bold text-[10px] uppercase tracking-widest">Esci Sessione</span>
+            <DropdownMenuItem className="rounded-lg py-2 cursor-pointer focus:bg-destructive/20 text-destructive gap-3" onClick={() => router.push('/login')}>
+              <LogOut className="w-4 h-4" />
+              <span className="font-bold text-[9px] uppercase">Esci</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
