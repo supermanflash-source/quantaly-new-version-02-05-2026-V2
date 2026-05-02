@@ -1,60 +1,29 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 245 45% 4%;
+    --background: 245 45% 2%;
     --foreground: 0 0% 100%;
-    --card: 245 45% 6%;
+    --card: 245 45% 4%;
     --card-foreground: 0 0% 100%;
-    --popover: 245 45% 8%;
+    --popover: 245 45% 6%;
     --popover-foreground: 0 0% 100%;
     --primary: 338 100% 59%; /* NEON PINK #FF2D78 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 245 30% 12%;
+    --secondary: 245 30% 10%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 245 30% 15%;
-    --muted-foreground: 245 10% 70%;
+    --muted: 245 30% 12%;
+    --muted-foreground: 245 10% 60%;
     --accent: 175 100% 50%; /* CYAN NEON #00FF9D */
     --accent-foreground: 245 45% 4%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
     --border: 338 100% 59% / 0.15;
-    --input: 245 30% 15%;
+    --input: 245 30% 12%;
     --ring: 338 100% 59%;
-    --radius: 1rem;
+    --radius: 1.25rem;
 
-    --nebula-1: rgba(255, 45, 120, 0.4);
-    --nebula-2: rgba(0, 255, 157, 0.2);
-    --nebula-3: rgba(139, 92, 246, 0.3);
-    --nebula-4: rgba(255, 45, 120, 0.1);
-  }
-
-  .theme-solarized {
-    --background: 44 87% 94%;
-    --foreground: 200 40% 15%;
-    --card: 0 0% 100% / 0.8;
-    --card-foreground: 200 40% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 200 40% 15%;
-    --primary: 338 100% 59%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 44 20% 88%;
-    --secondary-foreground: 200 40% 20%;
-    --muted: 44 15% 85%;
-    --muted-foreground: 200 20% 45%;
-    --accent: 175 65% 40%;
-    --accent-foreground: 44 87% 98%;
-    --border: 338 100% 59% / 0.2;
-    --input: 44 20% 88%;
-    --ring: 338 100% 59%;
-
-    --nebula-1: rgba(251, 191, 36, 0.4);
-    --nebula-2: rgba(45, 212, 191, 0.3);
-    --nebula-3: rgba(249, 115, 22, 0.2);
-    --nebula-4: rgba(20, 184, 166, 0.3);
+    --neon-glow: 0 0 20px hsla(338, 100%, 59%, 0.4);
   }
 }
 
@@ -63,73 +32,123 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased transition-colors duration-500;
-    background-attachment: fixed;
-    position: relative;
+    @apply bg-background text-foreground font-body antialiased selection:bg-primary/40 selection:text-white;
     overflow-x: hidden;
-    -webkit-tap-highlight-color: transparent;
+    background-color: #05040a;
   }
 
-  body::before {
-    content: "";
+  /* Mesh Gradient Animato */
+  .mesh-background {
     position: fixed;
-    inset: -50%;
+    inset: 0;
     z-index: -2;
     background: 
-      radial-gradient(circle at 20% 30%, var(--nebula-1), transparent 50%),
-      radial-gradient(circle at 80% 70%, var(--nebula-2), transparent 50%),
-      radial-gradient(circle at 50% 50%, var(--nebula-3), transparent 60%),
-      radial-gradient(circle at 10% 90%, var(--nebula-4), transparent 50%);
-    background-color: hsl(var(--background));
-    animation: nebula-float 30s linear infinite alternate;
-    transition: background 0.8s ease-in-out;
-    filter: blur(100px);
+      radial-gradient(circle at 10% 20%, rgba(255, 45, 120, 0.15), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(0, 255, 157, 0.1), transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.08), transparent 60%);
+    filter: blur(80px);
+    animation: mesh-float 20s ease-in-out infinite alternate;
+  }
+
+  /* Scanlines Effect */
+  .scanlines::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.1) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0.15;
   }
 }
 
-@keyframes nebula-float {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(2%, 3%) scale(1.05); }
-  100% { transform: translate(-1%, -2%) scale(1); }
+@keyframes mesh-float {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.1) translate(2%, 2%); }
+}
+
+@keyframes float-particle {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  50% { opacity: 0.5; }
+  100% { transform: translateY(-100vh) translateX(50px) scale(0); opacity: 0; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 @layer components {
-  .glass-card {
-    @apply backdrop-blur-3xl border transition-all duration-300;
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  .glass-console {
+    @apply backdrop-blur-[20px] border-r border-white/5;
+    background: rgba(10, 10, 15, 0.7);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
   }
 
-  .theme-solarized .glass-card {
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(0, 0, 0, 0.05);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+  /* Welded Card Style */
+  .welded-card {
+    @apply relative bg-white/[0.03] border border-white/10 backdrop-blur-2xl transition-all duration-500;
+    clip-path: polygon(
+      0% 0%, 
+      100% 0%, 
+      100% calc(100% - 15px), 
+      calc(100% - 15px) 100%, 
+      0% 100%
+    );
   }
 
-  .neon-glow {
-    box-shadow: 0 0 25px -5px hsl(var(--primary) / 0.5);
+  .welded-card:hover {
+    @apply border-primary/30 bg-white/[0.05];
+    box-shadow: 0 0 30px rgba(255, 45, 120, 0.1);
   }
 
-  .neon-text {
-    text-shadow: 0 0 12px hsl(var(--primary) / 0.4);
+  .neon-line-active {
+    position: absolute;
+    left: 0;
+    width: 2px;
+    background: #FF2D78;
+    box-shadow: 0 0 15px #FF2D78;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .scanline-title {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scanline-title::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(0deg, transparent 0%, rgba(255, 45, 120, 0.1) 50%, transparent 100%);
+    animation: scanline-move 3s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Flashcard Utils */
+  .perspective-1000 { perspective: 1000px; }
+  .preserve-3d { transform-style: preserve-3d; }
+  .backface-hidden { backface-visibility: hidden; }
+  .rotate-y-180 { transform: rotateY(180deg); }
+  
+  .animate-marquee {
+    display: inline-block;
+    animation: marquee 15s linear infinite;
   }
 }
 
-@keyframes slide-up {
-  from { transform: translateY(10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes scanline-move {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
 }
 
-.animate-slide-up {
-  animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
