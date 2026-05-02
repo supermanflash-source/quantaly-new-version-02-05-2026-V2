@@ -1,28 +1,27 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Zap, Smartphone, ArrowRight, Mail, Lock, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Zap, ArrowRight, Mail, Lock, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { 
   signInWithEmailAndPassword, 
-  signInWithPopup, 
-  GoogleAuthProvider 
+  signInWithPopup,
+  getAuth
 } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { app, googleProvider } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
 
 export default function LoginPage() {
   const router = useRouter();
-  const auth = useAuth();
+  const auth = getAuth(app);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -31,7 +30,9 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Errore Accesso',
-        description: 'Credenziali non valide o utente non trovato.',
+        description: error.code === 'auth/invalid-credential' 
+          ? 'Email o password errate.' 
+          : 'Si è verificato un errore durante l\'accesso.',
       });
     } finally {
       setIsLoading(false);
@@ -39,17 +40,31 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-    if (!auth) return;
+    if (isLoading) return;
     setIsLoading(true);
     try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, googleProvider);
       router.push('/');
+      toast({
+        title: 'Accesso Eseguito',
+        description: 'Bentornato su Quantaly.',
+      });
     } catch (error: any) {
+      console.error("Google Auth Error:", error);
+      let errorMessage = "Impossibile completare l'accesso con Google.";
+      
+      if (error.code === 'auth/unauthorized-domain') {
+        errorMessage = "Questo dominio non è autorizzato nella Console Firebase. Aggiungi l'URL attuale ai 'Authorized Domains'.";
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        errorMessage = "Hai chiuso il popup prima di completare l'accesso.";
+      } else if (error.code === 'auth/cancelled-popup-request') {
+        errorMessage = "Richiesta annullata. Riprova tra un istante.";
+      }
+
       toast({
         variant: 'destructive',
         title: 'Errore Google Login',
-        description: 'Impossibile completare l\'accesso con Google.',
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
@@ -58,7 +73,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#05040a] flex flex-col md:flex-row overflow-hidden selection:bg-primary/30">
-      {/* Decorative nebula for login */}
       <div className="absolute top-0 left-0 w-full h-full -z-10 opacity-30">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/20 blur-[150px] rounded-full animate-pulse" />
       </div>
