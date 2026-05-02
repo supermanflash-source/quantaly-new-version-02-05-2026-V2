@@ -10,7 +10,7 @@
     --card-foreground: 0 0% 100%;
     --popover: 245 45% 6%;
     --popover-foreground: 0 0% 100%;
-    --primary: 200 100% 60%; /* ELECTRIC BLUE NEON #33CCFF */
+    --primary: 210 100% 50%; /* DEEP ELECTRIC BLUE #0080FF */
     --primary-foreground: 245 45% 4%;
     --secondary: 245 30% 10%;
     --secondary-foreground: 0 0% 100%;
@@ -18,12 +18,12 @@
     --muted-foreground: 245 10% 60%;
     --accent: 338 100% 59%; /* Manteniamo il pink come colore di accento secondario */
     --accent-foreground: 0 0% 100%;
-    --border: 200 100% 60% / 0.15;
+    --border: 210 100% 50% / 0.15;
     --input: 245 30% 12%;
-    --ring: 200 100% 60%;
+    --ring: 210 100% 50%;
     --radius: 1.25rem;
 
-    --neon-glow: 0 0 20px hsla(200, 100%, 60%, 0.4);
+    --neon-glow: 0 0 25px hsla(210, 100%, 50%, 0.4);
   }
 }
 
@@ -43,7 +43,7 @@
     inset: 0;
     z-index: -2;
     background: 
-      radial-gradient(circle at 10% 20%, rgba(0, 180, 255, 0.15), transparent 40%),
+      radial-gradient(circle at 10% 20%, rgba(0, 128, 255, 0.2), transparent 40%),
       radial-gradient(circle at 90% 80%, rgba(0, 255, 157, 0.1), transparent 40%),
       radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.08), transparent 60%);
     filter: blur(80px);
@@ -87,8 +87,8 @@
 @layer components {
   .glass-console {
     @apply backdrop-blur-[20px] border-r border-white/5;
-    background: rgba(10, 10, 15, 0.7);
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+    background: rgba(8, 8, 12, 0.8);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
   }
 
   /* Welded Card Style */
@@ -105,15 +105,15 @@
 
   .welded-card:hover {
     @apply border-primary/30 bg-white/[0.05];
-    box-shadow: 0 0 30px rgba(0, 180, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 128, 255, 0.15);
   }
 
   .neon-line-active {
     position: absolute;
     left: 0;
     width: 2px;
-    background: #33CCFF;
-    box-shadow: 0 0 15px #33CCFF;
+    background: #0080FF;
+    box-shadow: 0 0 15px #0080FF;
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -129,7 +129,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(0deg, transparent 0%, rgba(0, 180, 255, 0.1) 50%, transparent 100%);
+    background: linear-gradient(0deg, transparent 0%, rgba(0, 128, 255, 0.1) 50%, transparent 100%);
     animation: scanline-move 3s linear infinite;
     pointer-events: none;
   }
