@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 245 40% 4%;
     --foreground: 0 0% 100%;
-    --card: 240 10% 5%;
+    --card: 245 40% 6%;
     --card-foreground: 0 0% 100%;
-    --popover: 240 10% 5%;
+    --popover: 245 40% 6%;
     --popover-foreground: 0 0% 100%;
-    --primary: 339 100% 59%;
+    --primary: 270 90% 65%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 10%;
+    --secondary: 245 20% 12%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 240 5% 15%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 157 100% 50%;
-    --accent-foreground: 240 10% 3.9%;
+    --muted: 245 20% 15%;
+    --muted-foreground: 245 10% 70%;
+    --accent: 190 100% 50%;
+    --accent-foreground: 245 40% 4%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 339 100% 59% / 0.15;
-    --input: 240 5% 15%;
-    --ring: 339 100% 59%;
+    --border: 270 90% 65% / 0.2;
+    --input: 245 20% 15%;
+    --ring: 270 90% 65%;
     --radius: 1rem;
   }
 }
@@ -32,27 +32,30 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#0A0A0A] text-white font-body antialiased;
+    @apply bg-[#05040a] text-white font-body antialiased;
+    background: radial-gradient(circle at top right, rgba(120, 50, 255, 0.1), transparent),
+                radial-gradient(circle at bottom left, rgba(0, 255, 255, 0.05), transparent),
+                #05040a;
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    @apply bg-white/5 backdrop-blur-2xl border border-white/10 rounded-2xl;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
   }
 
   .neon-glow {
-    box-shadow: 0 0 20px rgba(255, 45, 120, 0.4);
+    box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
   }
 
   .neon-text {
-    text-shadow: 0 0 10px rgba(255, 45, 120, 0.6);
+    text-shadow: 0 0 12px rgba(168, 85, 247, 0.7);
   }
 
   .neon-border {
-    @apply border-primary/30;
-    box-shadow: 0 0 15px rgba(255, 45, 120, 0.2);
+    @apply border-primary/40;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
   }
 
   .scrollbar-custom::-webkit-scrollbar {
@@ -64,7 +67,7 @@
   }
 
   .scrollbar-custom::-webkit-scrollbar-thumb {
-    @apply bg-primary/50 rounded-full hover:bg-primary;
+    @apply bg-primary/40 rounded-full hover:bg-primary;
   }
 }
 
@@ -74,5 +77,5 @@
 }
 
 .animate-slide-up {
-  animation: slide-up 0.5s ease-out forwards;
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
