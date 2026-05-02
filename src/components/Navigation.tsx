@@ -36,7 +36,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
 const navItems = [
   { icon: Home, label: 'Hub', href: '/' },
@@ -69,7 +69,7 @@ export function Sidebar() {
         </Link>
       </div>
 
-      <nav className="flex-1 px-4 space-y-1 overflow-y-auto scrollbar-custom pb-10">
+      <nav className="flex-1 px-4 space-y-1 overflow-y-auto scrollbar-hide pb-10">
         <div className="px-4 py-2 text-[8px] font-bold text-white/10 uppercase tracking-[0.3em] mb-2">Ecosystem Tools</div>
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -124,6 +124,8 @@ export function Navbar() {
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 p-0 bg-[#0A0A0A] border-r border-white/5">
+              <SheetTitle className="sr-only">Menu di Navigazione</SheetTitle>
+              <SheetDescription className="sr-only">Naviga tra gli strumenti di Quantaly</SheetDescription>
               <div className="p-6 flex flex-col h-full">
                 <div className="flex items-center justify-between mb-8">
                   <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
@@ -134,7 +136,7 @@ export function Navbar() {
                   </Link>
                   <button onClick={() => setIsOpen(false)} className="text-white/40"><X className="w-5 h-5" /></button>
                 </div>
-                <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-custom pr-2">
+                <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-hide pr-2">
                   {navItems.map((item) => (
                     <Link
                       key={item.href}
