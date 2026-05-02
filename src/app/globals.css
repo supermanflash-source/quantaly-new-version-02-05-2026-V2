@@ -26,12 +26,25 @@
     --radius: 1.25rem;
   }
 
+  /* Tema Solarized (Light/Cream approach for contrast) */
   .theme-solarized {
-    --background: 45 20% 10%;
-    --foreground: 45 10% 90%;
-    --primary: 30 90% 60%;
-    --accent: 180 60% 50%;
-    --card: 45 20% 12%;
+    --background: 45 30% 90%;
+    --foreground: 200 40% 15%;
+    --card: 45 30% 85%;
+    --card-foreground: 200 40% 15%;
+    --popover: 45 30% 88%;
+    --popover-foreground: 200 40% 15%;
+    --primary: 18 80% 50%;
+    --primary-foreground: 45 30% 95%;
+    --secondary: 45 20% 80%;
+    --secondary-foreground: 200 40% 20%;
+    --muted: 45 15% 75%;
+    --muted-foreground: 200 20% 40%;
+    --accent: 175 60% 45%;
+    --accent-foreground: 45 30% 95%;
+    --border: 18 80% 50% / 0.2;
+    --input: 45 20% 80%;
+    --ring: 18 80% 50%;
   }
 }
 
@@ -40,13 +53,13 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#05040a] text-white font-body antialiased selection:bg-primary/40;
+    @apply bg-background text-foreground font-body antialiased selection:bg-primary/40;
     background: fixed;
     position: relative;
     overflow-x: hidden;
   }
 
-  /* Vivid Nebula Effect */
+  /* Vivid & Bright Nebula Effect - No Grain */
   body::before {
     content: "";
     position: fixed;
@@ -56,74 +69,68 @@
     height: 100%;
     z-index: -2;
     background: 
-      radial-gradient(circle at 10% 10%, rgba(139, 92, 246, 0.2), transparent 40%),
-      radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.15), transparent 40%),
-      radial-gradient(circle at 50% 10%, rgba(168, 85, 247, 0.1), transparent 60%),
-      radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1), transparent 40%),
-      #05040a;
-    animation: nebula-pulse 20s ease-in-out infinite alternate;
+      radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.4), transparent 50%),
+      radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.35), transparent 50%),
+      radial-gradient(circle at 50% 20%, rgba(168, 85, 247, 0.25), transparent 60%),
+      radial-gradient(circle at 75% 25%, rgba(236, 72, 153, 0.2), transparent 45%);
+    background-color: hsl(var(--background));
+    animation: nebula-pulse 15s ease-in-out infinite alternate;
   }
 
-  body::after {
-    content: "";
-    position: fixed;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    z-index: -1;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.04;
-    pointer-events: none;
-    animation: nebula-float 120s linear infinite;
+  /* In Solarized mode, the nebula is subtle and warmer */
+  .theme-solarized::before {
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(255, 145, 0, 0.15), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(0, 150, 255, 0.1), transparent 40%);
+    background-color: hsl(var(--background));
   }
 }
 
 @keyframes nebula-pulse {
-  0% { opacity: 0.8; transform: scale(1); }
-  100% { opacity: 1; transform: scale(1.1); }
-}
-
-@keyframes nebula-float {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.05); opacity: 1; }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-white/[0.03] backdrop-blur-3xl border border-white/10 rounded-[var(--radius)];
-    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+    @apply bg-white/[0.04] backdrop-blur-2xl border border-white/10 rounded-[var(--radius)];
+    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  .theme-solarized .glass-card {
+    @apply bg-black/[0.03] border-black/5;
+  }
+
   .glass-card:hover {
-    @apply bg-white/[0.05] border-white/20;
-    box-shadow: 0 15px 50px -12px rgba(168, 85, 247, 0.25);
+    @apply bg-white/[0.07] border-white/20;
+    box-shadow: 0 15px 50px -12px rgba(168, 85, 247, 0.3);
+  }
+
+  .theme-solarized .glass-card:hover {
+    @apply bg-black/[0.05] border-black/10;
+    box-shadow: 0 15px 50px -12px rgba(18, 80, 50, 0.1);
   }
 
   .neon-glow {
     box-shadow: 0 0 30px -5px rgba(168, 85, 247, 0.6);
   }
 
+  .theme-solarized .neon-glow {
+    box-shadow: 0 0 30px -5px rgba(255, 145, 0, 0.4);
+  }
+
   .neon-text {
-    text-shadow: 0 0 15px rgba(168, 85, 247, 0.9);
+    text-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+  }
+
+  .theme-solarized .neon-text {
+    text-shadow: 0 0 15px rgba(18, 80, 50, 0.4);
   }
 
   .neon-border {
     @apply border-primary/50;
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
-  }
-
-  .scrollbar-custom::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .scrollbar-custom::-webkit-scrollbar-track {
-    @apply bg-transparent;
-  }
-
-  .scrollbar-custom::-webkit-scrollbar-thumb {
-    @apply bg-primary/20 rounded-full hover:bg-primary/50 transition-colors;
   }
 }
 

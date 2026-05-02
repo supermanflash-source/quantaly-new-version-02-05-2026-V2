@@ -33,13 +33,33 @@ export default function SettingsPage() {
   useEffect(() => {
     const saved = localStorage.getItem('quantaly-settings');
     if (saved) {
-      setSettings(JSON.parse(saved));
+      try {
+        const parsed = JSON.parse(saved);
+        setSettings(parsed);
+        // Apply on initial load if not already handled by layout script
+        document.documentElement.style.fontSize = parsed.textSize + 'px';
+        if (parsed.theme === 'solarized') {
+          document.documentElement.classList.add('theme-solarized');
+        } else {
+          document.documentElement.classList.remove('theme-solarized');
+        }
+      } catch (e) {}
     }
   }, []);
 
   const handleSave = () => {
     localStorage.setItem('quantaly-settings', JSON.stringify(settings));
+    
+    // Apply Font Size
     document.documentElement.style.fontSize = settings.textSize + 'px';
+    
+    // Apply Theme Class
+    if (settings.theme === 'solarized') {
+      document.documentElement.classList.add('theme-solarized');
+    } else {
+      document.documentElement.classList.remove('theme-solarized');
+    }
+
     toast({
       title: "Impostazioni Salvate",
       description: "Le tue preferenze sono state aggiornate con successo.",
@@ -57,7 +77,10 @@ export default function SettingsPage() {
     };
     setSettings(defaults);
     localStorage.setItem('quantaly-settings', JSON.stringify(defaults));
+    
     document.documentElement.style.fontSize = '16px';
+    document.documentElement.classList.remove('theme-solarized');
+
     toast({
       title: "Reset Eseguito",
       description: "Le impostazioni sono tornate ai valori predefiniti.",
@@ -71,7 +94,7 @@ export default function SettingsPage() {
       
       <main className="pl-64 pt-16 min-h-screen">
         <div className="p-8 max-w-5xl mx-auto">
-          <header className="mb-10 animate-slide-up flex justify-between items-end">
+          <header className="mb-10 animate-slide-up flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
             <div>
               <h1 className="text-4xl font-black tracking-tight mb-2">
                 Centro <span className="text-primary neon-text">Controllo</span>
@@ -80,7 +103,7 @@ export default function SettingsPage() {
             </div>
             <button 
               onClick={resetSettings}
-              className="flex items-center gap-2 text-xs font-bold text-white/30 hover:text-white transition-colors uppercase tracking-widest mb-2"
+              className="flex items-center gap-2 text-xs font-bold text-white/30 hover:text-white transition-colors uppercase tracking-widest"
             >
               <RotateCcw className="w-3 h-3" /> Ripristina
             </button>
@@ -98,8 +121,10 @@ export default function SettingsPage() {
                 <div className="space-y-6">
                   <div className="space-y-4">
                     <div className="flex justify-between items-end">
-                      <label className="text-sm font-bold text-white/40 uppercase tracking-widest">Grandezza Testo</label>
-                      <span className="text-primary font-mono">{settings.textSize}px</span>
+                      <label className="text-sm font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
+                        <Type className="w-4 h-4" /> Grandezza Testo
+                      </label>
+                      <span className="text-primary font-mono font-bold">{settings.textSize}px</span>
                     </div>
                     <Slider 
                       value={[settings.textSize]} 
@@ -109,44 +134,48 @@ export default function SettingsPage() {
                       step={1} 
                       className="py-4"
                     />
+                    <p className="text-[10px] text-white/30 italic">Modifica la dimensione dei caratteri in tutta l'applicazione.</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="text-sm font-bold text-white/40 uppercase tracking-widest block mb-2 col-span-2">Tema Colore</label>
-                    <button 
-                      onClick={() => setSettings({...settings, theme: 'deep-space'})}
-                      className={cn(
-                        "p-4 rounded-xl border-2 transition-all",
-                        settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-60"
-                      )}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold">Deep Space</span>
-                        {settings.theme === 'deep-space' && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                      </div>
-                      <div className="flex gap-1">
-                        <div className="w-3 h-3 rounded-full bg-primary" />
-                        <div className="w-3 h-3 rounded-full bg-[#05040a]" />
-                        <div className="w-3 h-3 rounded-full bg-accent" />
-                      </div>
-                    </button>
-                    <button 
-                      onClick={() => setSettings({...settings, theme: 'solarized'})}
-                      className={cn(
-                        "p-4 rounded-xl border-2 transition-all",
-                        settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-60"
-                      )}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold">Solarized</span>
-                        {settings.theme === 'solarized' && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                      </div>
-                      <div className="flex gap-1">
-                        <div className="w-3 h-3 rounded-full bg-orange-500" />
-                        <div className="w-3 h-3 rounded-full bg-yellow-900" />
-                        <div className="w-3 h-3 rounded-full bg-blue-500" />
-                      </div>
-                    </button>
+                  <div className="space-y-4">
+                    <label className="text-sm font-bold text-white/40 uppercase tracking-widest block mb-2">Tema Colore</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <button 
+                        onClick={() => setSettings({...settings, theme: 'deep-space'})}
+                        className={cn(
+                          "p-4 rounded-xl border-2 transition-all text-left",
+                          settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-bold">Deep Space</span>
+                          {settings.theme === 'deep-space' && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="w-4 h-4 rounded-full bg-primary shadow-lg" />
+                          <div className="w-4 h-4 rounded-full bg-[#05040a] border border-white/20" />
+                          <div className="w-4 h-4 rounded-full bg-accent" />
+                        </div>
+                      </button>
+                      
+                      <button 
+                        onClick={() => setSettings({...settings, theme: 'solarized'})}
+                        className={cn(
+                          "p-4 rounded-xl border-2 transition-all text-left",
+                          settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-bold">Solarized</span>
+                          {settings.theme === 'solarized' && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="w-4 h-4 rounded-full bg-orange-600" />
+                          <div className="w-4 h-4 rounded-full bg-[#eee8d5] border border-black/10" />
+                          <div className="w-4 h-4 rounded-full bg-teal-600" />
+                        </div>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -156,7 +185,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Code2 className="w-5 h-5 text-accent" />
-                    <h3 className="text-xl font-bold uppercase tracking-wider text-white/90">Developer Settings</h3>
+                    <h3 className="text-xl font-bold uppercase tracking-wider text-white/90">Developer Mode</h3>
                   </div>
                   <Switch 
                     checked={settings.devMode} 
@@ -164,35 +193,40 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <div className={cn("space-y-6 transition-all duration-500", !settings.devMode && "opacity-20 pointer-events-none blur-sm")}>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                      <Key className="w-3 h-3" /> Gemini API Key
-                    </label>
-                    <input 
-                      type="password"
-                      value={settings.apiKey}
-                      onChange={(e) => setSettings({...settings, apiKey: e.target.value})}
-                      placeholder="AIzaSy..."
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white outline-none focus:border-accent transition-all font-mono"
-                    />
-                  </div>
+                {settings.devMode && (
+                  <div className="space-y-6 animate-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
+                        <Key className="w-3 h-3" /> Gemini API Key
+                      </label>
+                      <input 
+                        type="password"
+                        value={settings.apiKey}
+                        onChange={(e) => setSettings({...settings, apiKey: e.target.value})}
+                        placeholder="AIzaSy..."
+                        className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white outline-none focus:border-accent transition-all font-mono"
+                      />
+                    </div>
 
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
-                      <Cpu className="w-3 h-3" /> Modello AI
-                    </label>
-                    <select 
-                      value={settings.selectedModel}
-                      onChange={(e) => setSettings({...settings, selectedModel: e.target.value})}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white outline-none focus:border-accent appearance-none cursor-pointer"
-                    >
-                      <option value="gemini-2.0-flash" className="bg-[#05040a]">Gemini 2.0 Flash (Consigliato)</option>
-                      <option value="gemini-1.5-pro" className="bg-[#05040a]">Gemini 1.5 Pro (Precisione Alta)</option>
-                      <option value="gemini-2.0-flash-lite" className="bg-[#05040a]">Gemini 2.0 Flash Lite (Veloce)</option>
-                    </select>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
+                        <Cpu className="w-3 h-3" /> Modello di Riferimento
+                      </label>
+                      <select 
+                        value={settings.selectedModel}
+                        onChange={(e) => setSettings({...settings, selectedModel: e.target.value})}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white outline-none focus:border-accent appearance-none cursor-pointer"
+                      >
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Default)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                        <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
+                )}
+                {!settings.devMode && (
+                  <p className="text-xs text-white/20 italic">Attiva il Developer Mode per configurare parametri avanzati dell'AI.</p>
+                )}
               </section>
             </div>
 
@@ -210,48 +244,42 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-white/5">
-                    <span className="text-white/40">Promemoria Studio</span>
-                    <span className={cn("font-bold", settings.notifications ? "text-primary" : "text-white/20")}>
-                      {settings.notifications ? 'ATTIVO' : 'OFF'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs p-2 rounded-lg bg-white/5">
-                    <span className="text-white/40">Aggiornamenti AI</span>
-                    <span className={cn("font-bold", settings.notifications ? "text-primary" : "text-white/20")}>
-                      {settings.notifications ? 'ATTIVO' : 'OFF'}
+                  <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-white/5">
+                    <span className="text-white/40">Push Study Reminders</span>
+                    <span className={cn("font-bold px-2 py-0.5 rounded bg-primary/10", settings.notifications ? "text-primary" : "text-white/20")}>
+                      {settings.notifications ? 'ON' : 'OFF'}
                     </span>
                   </div>
                 </div>
               </section>
 
-              {/* Info Sessione */}
+              {/* Info Account */}
               <section className="glass-card p-6 animate-slide-up" style={{ animationDelay: '400ms' }}>
                 <div className="flex items-center gap-3 mb-6">
                   <ShieldCheck className="w-5 h-5 text-accent" />
-                  <span className="font-bold uppercase tracking-widest text-sm text-white/60">Sessione</span>
+                  <span className="font-bold uppercase tracking-widest text-sm text-white/60">Sessione Quantaly</span>
                 </div>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[10px] text-white/20 uppercase tracking-[0.2em] mb-1">Loggato come</p>
-                    <p className="font-mono text-sm">marco.student@quantaly.it</p>
+                    <p className="text-[10px] text-white/20 uppercase tracking-[0.2em] mb-1">Identità Corrente</p>
+                    <p className="font-mono text-xs">marco.student@quantaly.it</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-white/20 uppercase tracking-[0.2em] mb-1">Stato Quota</p>
-                    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                      <div className="h-full bg-accent w-[92%]" />
+                    <p className="text-[10px] text-white/20 uppercase tracking-[0.2em] mb-2">Token Mensili Consumati</p>
+                    <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full bg-primary neon-glow w-[68%] transition-all duration-1000" />
                     </div>
-                    <p className="text-right text-[10px] mt-1 text-accent font-bold">920 / 1000 Token</p>
+                    <p className="text-right text-[10px] mt-2 text-primary font-bold">682 / 1000</p>
                   </div>
                 </div>
               </section>
 
               <button 
                 onClick={handleSave}
-                className="w-full py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
+                className="w-full py-5 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-2xl"
               >
                 <Save className="w-5 h-5" />
-                Salva Modifiche
+                Salva Preferenze
               </button>
             </div>
           </div>
