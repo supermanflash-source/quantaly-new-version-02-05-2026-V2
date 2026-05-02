@@ -7,9 +7,7 @@ import {
   Type, 
   Code2, 
   Key, 
-  Cpu, 
   Bell, 
-  ShieldCheck, 
   Save, 
   RotateCcw,
   CheckCircle2,
@@ -91,12 +89,10 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
-              {/* HUB AI SECTION */}
-              <section className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+              <section className="animate-slide-up">
                 <AIModelSetup />
               </section>
 
-              {/* INTERFACCIA SECTION */}
               <section className="glass-card p-10 space-y-10 animate-slide-up" style={{ animationDelay: '100ms' }}>
                 <div className="flex items-center gap-4 border-b border-foreground/5 pb-6">
                   <Palette className="w-5 h-5 text-primary" />
@@ -119,11 +115,6 @@ export default function SettingsPage() {
                       step={1}
                       className="cursor-pointer"
                     />
-                    <div className="flex justify-between text-[8px] text-foreground/20 font-black uppercase tracking-widest">
-                      <span>Pro</span>
-                      <span>Standard</span>
-                      <span>Large</span>
-                    </div>
                   </div>
 
                   <div className="space-y-6">
@@ -138,9 +129,9 @@ export default function SettingsPage() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-black text-xs uppercase">Deep Space</span>
-                          {settings.theme === 'deep-space' && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                          {settings.theme === 'deep-space' && <CheckCircle2 className="h-4 w-4 text-primary" />}
                         </div>
-                        <p className="text-[9px] text-white/40 uppercase tracking-widest">Nebulosa Viola/Blu</p>
+                        <p className="text-[9px] text-white/40 uppercase tracking-widest">Nebulosa Pink/Cyan</p>
                       </button>
 
                       <button 
@@ -152,7 +143,7 @@ export default function SettingsPage() {
                       >
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-black text-xs uppercase">Solarized</span>
-                          {settings.theme === 'solarized' && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                          {settings.theme === 'solarized' && <CheckCircle2 className="h-4 w-4 text-primary" />}
                         </div>
                         <p className="text-[9px] text-foreground/40 uppercase tracking-widest">Caldo Accademico</p>
                       </button>
@@ -161,7 +152,6 @@ export default function SettingsPage() {
                 </div>
               </section>
 
-              {/* DEV MODE SECTION */}
               <section className={cn(
                 "glass-card p-10 transition-all duration-500",
                 settings.devMode ? "border-accent/30 bg-accent/[0.02]" : "opacity-60"
@@ -171,7 +161,7 @@ export default function SettingsPage() {
                     <Code2 className="w-5 h-5 text-accent" />
                     <div>
                       <h2 className="text-lg font-black tracking-tight uppercase">Developer Mode</h2>
-                      <p className="text-[9px] font-bold text-foreground/30 uppercase tracking-widest">Iniezione API Key & Debug</p>
+                      <p className="text-[9px] font-bold text-foreground/30 uppercase tracking-widest">Fallback API & Debug</p>
                     </div>
                   </div>
                   <Switch checked={settings.devMode} onCheckedChange={(v) => setSettings({...settings, devMode: v})} />
@@ -181,7 +171,7 @@ export default function SettingsPage() {
                   <div className="space-y-6 animate-in fade-in slide-in-from-top-3 duration-500">
                     <div className="space-y-3">
                       <label className="text-[9px] font-black uppercase tracking-[0.3em] text-accent flex items-center gap-2">
-                        <Key className="w-3 h-3" /> Groq/Gemini API Key
+                        <Key className="w-3 h-3" /> Groq API Key (Fallback)
                       </label>
                       <input 
                         type="password"
@@ -198,33 +188,22 @@ export default function SettingsPage() {
 
             <div className="lg:col-span-4 space-y-8">
               <div className="glass-card p-8 space-y-8 sticky top-24">
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Bell className="w-4 h-4 text-primary" />
-                      <span className="font-black text-[10px] uppercase tracking-widest">Alerts App</span>
-                    </div>
-                    <Switch checked={settings.notifications} onCheckedChange={(v) => setSettings({...settings, notifications: v})} />
-                  </div>
-                </div>
-
                 <div className="pt-6 border-t border-foreground/5 space-y-6">
                   <div className="flex items-center gap-3">
                     <Database className="w-4 h-4 text-accent" />
                     <span className="font-black text-[10px] uppercase tracking-widest">Storage Locale</span>
                   </div>
                   <div className="p-4 bg-foreground/5 rounded-2xl space-y-3">
-                    <p className="text-[8px] font-black text-foreground/20 uppercase tracking-widest">Memoria Utilizzata</p>
                     <div className="h-1.5 w-full bg-foreground/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-accent neon-glow w-[12%]" />
+                      <div className="h-full bg-accent neon-glow w-[15%]" />
                     </div>
-                    <p className="text-[9px] font-mono text-accent">12.4 MB / 500 MB</p>
+                    <p className="text-[9px] font-mono text-accent">15.2 MB / 500 MB</p>
                   </div>
                 </div>
 
                 <button 
                   onClick={handleSave}
-                  className="w-full py-4 bg-primary text-primary-foreground font-black rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all flex items-center justify-center gap-3 text-sm uppercase tracking-tight"
+                  className="w-full py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all flex items-center justify-center gap-3 text-sm uppercase tracking-tight"
                 >
                   <Save className="w-5 h-5" />
                   Salva Core

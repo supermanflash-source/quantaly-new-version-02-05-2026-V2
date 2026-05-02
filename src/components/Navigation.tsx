@@ -16,13 +16,13 @@ import {
   LogOut,
   User as UserIcon,
   ChevronDown,
-  Sparkles,
   LayoutGrid,
   ShieldCheck,
   Network,
   ListFilter,
   Layers,
-  SearchCode
+  SearchCode,
+  Share2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -47,6 +47,7 @@ const navItems = [
   { icon: Calculator, label: 'Matematica', href: '/math' },
   { icon: Languages, label: 'Traduttore', href: '/translator' },
   { icon: Users, label: 'Quiz', href: '/quiz' },
+  { icon: Share2, label: 'P2P Hub', href: '/p2p-hub' },
   { icon: ShieldCheck, label: 'Registro Locale', href: '/competence-registry' },
 ];
 

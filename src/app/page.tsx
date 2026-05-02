@@ -11,54 +11,82 @@ import {
   Lightbulb,
   ArrowRight,
   Sparkles,
-  Search
+  Search,
+  Network,
+  SearchCode,
+  Layers,
+  ListFilter,
+  ShieldCheck,
+  Share2,
+  Cpu
 } from 'lucide-react';
 import Link from 'next/link';
 
 const tools = [
   {
     title: "AI TUTOR",
-    description: "Ti guida verso la soluzione dei tuoi problemi senza svelartela subito.",
+    description: "Ti guida verso la soluzione senza svelartela subito. Privacy totale via GPU.",
     icon: MessageSquare,
     color: "primary",
     href: "/tutor",
-    tag: "LIVE"
+    tag: "BROWSER AI"
   },
   {
     title: "SIMULATORE",
-    description: "Inizia un'interrogazione orale basata sui tuoi appunti e ricevi un report.",
+    description: "Interrogazioni orali realistiche basate sui tuoi testi con report finale.",
     icon: Zap,
-    color: "accent",
+    color: "primary",
     href: "/simulator",
     tag: "PRO"
   },
   {
     title: "RIASSUNTI",
-    description: "Sintetizza capitoli di libri o PDF complessi in pochi secondi.",
+    description: "Sintetizza capitoli infiniti in schemi pronti per essere studiati.",
     icon: FileText,
     color: "primary",
     href: "/summarizer"
   },
   {
+    title: "MAPPE CONC.",
+    description: "Trasforma testi in alberi logici visivi per un apprendimento immediato.",
+    icon: Network,
+    color: "accent",
+    href: "/concept-maps"
+  },
+  {
+    title: "TEACHER MODE",
+    description: "Genera varianti speculari di verifiche dallo stesso materiale di studio.",
+    icon: ListFilter,
+    color: "primary",
+    href: "/teacher-mode"
+  },
+  {
+    title: "DEBUNKING",
+    description: "Analizza testi e trova bias, punti deboli o opinioni non verificate.",
+    icon: SearchCode,
+    color: "primary",
+    href: "/critical-analysis"
+  },
+  {
+    title: "MULTI-LEVEL",
+    description: "Spiega concetti difficili a 3 livelli: 10 anni, studente, esperto.",
+    icon: Layers,
+    color: "primary",
+    href: "/multi-level"
+  },
+  {
     title: "FLASHCARDS",
-    description: "Trasforma i tuoi testi in card per studiare con la ripetizione spaziata.",
+    description: "Set di card interattive generate dai tuoi appunti per ripasso veloce.",
     icon: BrainCircuit,
     color: "primary",
     href: "/flashcards"
   },
   {
     title: "MATH HELP",
-    description: "Risolve problemi di matematica e fisica spiegandoti ogni singolo passaggio.",
+    description: "Risolve problemi di matematica spiegando il ragionamento logico.",
     icon: Calculator,
     color: "primary",
     href: "/math"
-  },
-  {
-    title: "ANALOGIE",
-    description: "Spiega concetti difficili usando esempi tratti dai tuoi hobby e interessi.",
-    icon: Lightbulb,
-    color: "primary",
-    href: "/analogies"
   }
 ];
 
@@ -73,24 +101,15 @@ export default function Dashboard() {
           <header className="animate-slide-up space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-[9px] font-bold text-primary tracking-[0.2em] uppercase">
               <Sparkles className="w-3 h-3" />
-              Il tuo compagno di studio intelligente
+              L'AI del futuro è già nel tuo browser
             </div>
             <h1 className="text-5xl font-black tracking-tighter leading-none">
-              Studia meno, <br />
-              <span className="text-primary neon-text italic">impara meglio.</span>
+              Potenzia il tuo <br />
+              <span className="text-primary neon-text italic">apprendimento.</span>
             </h1>
             <p className="text-white/40 text-lg max-w-xl leading-relaxed font-medium">
-              Benvenuto su Quantaly. Qui trovi tutti gli strumenti per potenziare il tuo studio con l'AI che gira direttamente sul tuo computer.
+              Quantaly è lo studio AI Private-by-Design. Tutti i modelli girano sulla tua GPU locale per offrirti velocità e privacy senza precedenti.
             </p>
-            
-            <div className="relative max-w-lg group pt-4">
-              <Search className="absolute left-6 top-[calc(50%+8px)] -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-primary transition-colors" />
-              <input 
-                type="text" 
-                placeholder="Cerca uno strumento o un appunt..."
-                className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-14 pr-6 outline-none focus:border-primary transition-all font-bold uppercase text-[10px] tracking-widest"
-              />
-            </div>
           </header>
 
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -106,7 +125,7 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex items-center justify-between mb-8">
-                  <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 text-primary group-hover:scale-105 transition-all">
+                  <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 text-primary group-hover:scale-110 transition-all neon-glow">
                     <tool.icon className="w-6 h-6" />
                   </div>
                   {tool.tag && (
@@ -120,7 +139,7 @@ export default function Dashboard() {
                 <p className="text-white/40 text-xs leading-relaxed mb-6">{tool.description}</p>
                 
                 <div className="flex items-center gap-3 text-[9px] font-bold uppercase tracking-widest text-primary/40 group-hover:text-primary transition-colors">
-                  Inizia ora
+                  Attiva Tool
                   <div className="h-px flex-1 bg-white/5 group-hover:bg-primary/30 transition-all" />
                 </div>
               </Link>
@@ -129,11 +148,10 @@ export default function Dashboard() {
 
           <footer className="pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 opacity-30 animate-slide-up">
             <div className="flex items-center gap-8">
-              <span className="text-[9px] font-bold uppercase tracking-widest hover:text-primary cursor-pointer transition-colors">Privacy</span>
-              <span className="text-[9px] font-bold uppercase tracking-widest hover:text-primary cursor-pointer transition-colors">Termini</span>
-              <span className="text-[9px] font-bold uppercase tracking-widest hover:text-primary cursor-pointer transition-colors">AI Locale</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest flex items-center gap-2"><ShieldCheck className="w-3 h-3" /> GDPR Safe</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest flex items-center gap-2"><Cpu className="w-3 h-3" /> WebGPU Powered</span>
             </div>
-            <span className="text-[9px] font-mono tracking-widest uppercase">Quantaly v4.1</span>
+            <span className="text-[9px] font-mono tracking-widest uppercase">Quantaly v4.5.1</span>
           </footer>
         </div>
       </main>
