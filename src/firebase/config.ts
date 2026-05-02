@@ -1,10 +1,9 @@
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyCPY05Q51E1QGo4WjZs1JHGcVHa5H6dNJs",
-  authDomain: "studio-4789672835-quantaly.firebaseapp.com",
-  projectId: "studio-4789672835-quantaly",
-  storageBucket: "studio-4789672835-quantaly.firebasestorage.app",
-  messagingSenderId: "1004560192065",
-  appId: "1:1004560192065:web:0c9caeeb94fd196525acc0",
-  measurementId: "G-MKZ74YZWL0"
+  apiKey: "AIzaSyC5v_O-fA4oT3xGXAuIpLLcoV57Q24E3Hc",
+  authDomain: "quantaly-your-ai-9184421-c5f83.firebaseapp.com",
+  projectId: "quantaly-your-ai-9184421-c5f83",
+  storageBucket: "quantaly-your-ai-9184421-c5f83.firebasestorage.app",
+  messagingSenderId: "367611788540",
+  appId: "1:367611788540:web:012cddef53a2ff8e79ab79"
 };
