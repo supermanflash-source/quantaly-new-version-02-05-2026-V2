@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
@@ -24,7 +25,9 @@ import {
   SearchCode,
   Share2,
   Menu,
-  X
+  X,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -110,7 +113,19 @@ export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Hub';
+
+  useEffect(() => {
+    const handleStatus = () => setIsOffline(!navigator.onLine);
+    window.addEventListener('online', handleStatus);
+    window.addEventListener('offline', handleStatus);
+    handleStatus();
+    return () => {
+      window.removeEventListener('online', handleStatus);
+      window.removeEventListener('offline', handleStatus);
+    };
+  }, []);
 
   return (
     <header className="h-16 lg:h-20 fixed top-0 right-0 left-0 lg:left-64 bg-black/20 backdrop-blur-3xl border-b border-white/5 flex items-center justify-between px-4 lg:px-10 z-40">
@@ -175,12 +190,20 @@ export function Navbar() {
             <h2 className="text-lg font-black tracking-tight uppercase">{pageTitle}</h2>
           </div>
         </div>
-        <div className="lg:hidden text-sm font-black uppercase tracking-widest truncate max-w-[150px]">
-          {pageTitle}
-        </div>
       </div>
       
       <div className="flex items-center gap-4 lg:gap-6">
+        {/* Offline Indicator */}
+        <div className={cn(
+          "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[8px] font-black uppercase tracking-widest transition-all",
+          isOffline 
+            ? "bg-amber-500/10 border-amber-500/30 text-amber-500" 
+            : "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+        )}>
+          {isOffline ? <WifiOff className="w-3 h-3" /> : <Wifi className="w-3 h-3" />}
+          {isOffline ? 'Offline Mode' : 'Online'}
+        </div>
+
         <DropdownMenu>
           <DropdownMenuTrigger className="flex items-center gap-2 lg:gap-3 hover:bg-white/5 p-1 rounded-xl transition-all outline-none group">
             <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg lg:rounded-xl border-2 border-primary/30 p-0.5 overflow-hidden shadow-xl">

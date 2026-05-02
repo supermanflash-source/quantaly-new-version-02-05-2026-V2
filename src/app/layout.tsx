@@ -1,10 +1,11 @@
+
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: 'Quantaly',
-  description: 'Browser-Native AI platform for advanced students.',
+  description: 'Piattaforma AI privata e locale per studenti avanzati.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -39,17 +40,18 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {
             try {
+              // Registrazione Service Worker per Offline Mode
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                  navigator.serviceWorker.register('/sw.js').catch(err => console.error('SW Error:', err));
+                });
+              }
+
               const settingsStr = localStorage.getItem('quantaly-settings');
               const html = document.documentElement;
               if (settingsStr) {
                 const settings = JSON.parse(settingsStr);
-                
-                // Text Size
-                if (settings.textSize) {
-                  html.style.fontSize = settings.textSize + 'px';
-                }
-                
-                // Theme
+                if (settings.textSize) html.style.fontSize = settings.textSize + 'px';
                 html.classList.remove('dark', 'theme-solarized');
                 if (settings.theme === 'solarized') {
                   html.classList.add('theme-solarized');
