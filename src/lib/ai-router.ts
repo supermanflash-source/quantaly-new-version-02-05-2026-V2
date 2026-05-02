@@ -1,8 +1,8 @@
 /**
  * ai-router.ts
  * Gestisce il routing delle richieste AI:
- * 1. WebLLM in-browser (priorità assoluta)
- * 2. Groq API (fallback)
+ * 1. WebLLM in-browser (priorità privacy)
+ * 2. Groq API Cloud (priorità potenza) con rotazione chiavi
  */
 
 import { streamWebLLM, isWebGPUSupported, getEngineInstance } from './webllm-engine';
@@ -40,44 +40,52 @@ export const SYSTEM_PROMPTS = {
     Modalità DEBUNKING: Analizza il testo e trova 3 punti deboli, potenziali bias dell'autore o affermazioni che richiedono ulteriori prove. Sii oggettivo e critico.`
 };
 
+// Indice per la rotazione delle chiavi
+let keyRotationIndex = 0;
+
 export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY_SYSTEM) {
+  const settings = typeof window !== 'undefined' 
+    ? JSON.parse(localStorage.getItem('quantaly-settings') || '{}') 
+    : {};
+
+  const useCloud = settings.aiMode === 'cloud';
+  const apiKeys = settings.apiKeys || [];
+  const model = settings.selectedModel || 'llama-3.3-70b-versatile';
+
   const fullMessages = [
     { role: 'system', content: systemPrompt },
     ...messages
   ];
 
-  const engine = getEngineInstance();
+  // TIER 1: CLOUD GROQ (Se selezionato o se WebLLM non è pronto)
+  if (useCloud && apiKeys.length > 0) {
+    try {
+      // Rotazione intelligente della chiave
+      const key = apiKeys[keyRotationIndex % apiKeys.length];
+      keyRotationIndex++;
+      
+      yield* streamGroq(fullMessages, key, model);
+      return;
+    } catch (err: any) {
+      console.warn('[AIRouter] Groq fallito, provo fallback locale:', err.message);
+    }
+  }
 
-  // TIER 1: WEBLLM (Browser GPU)
+  // TIER 2: WEBLLM (Browser GPU)
+  const engine = getEngineInstance();
   if (isWebGPUSupported() && engine) {
     try {
       yield* streamWebLLM(fullMessages);
       return;
     } catch (err: any) {
-      console.warn('[AIRouter] WebLLM fallito, provo Groq fallback:', err.message);
+      console.warn('[AIRouter] WebLLM fallito:', err.message);
     }
   }
 
-  // TIER 2: GROQ FALLBACK
-  let groqKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
-  if (typeof window !== 'undefined') {
-    const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
-    if (settings.apiKey) groqKey = settings.apiKey;
-  }
-  
-  if (groqKey) {
-    try {
-      yield* streamGroq(fullMessages, groqKey);
-      return;
-    } catch (err: any) {
-      console.error('[AIRouter] Anche il fallback Groq ha fallito:', err.message);
-    }
-  }
-
-  throw new Error('Nessun motore AI pronto. Attiva un modello nelle Impostazioni per iniziare!');
+  throw new Error('Nessun motore AI pronto. Controlla le impostazioni!');
 }
 
-async function* streamGroq(messages: any[], apiKey: string) {
+async function* streamGroq(messages: any[], apiKey: string, model: string) {
   const response = await fetch(GROQ_API_URL, {
     method: 'POST',
     headers: {
@@ -85,15 +93,18 @@ async function* streamGroq(messages: any[], apiKey: string) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model: model,
       messages,
       stream: true,
-      max_tokens: 1024,
+      max_tokens: 2048,
       temperature: 0.7,
     }),
   });
 
-  if (!response.ok) throw new Error(`Errore Groq: ${response.status}`);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(`Errore Groq: ${errorData.error?.message || response.status}`);
+  }
 
   const reader = response.body?.getReader();
   if (!reader) return;

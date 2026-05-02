@@ -7,12 +7,16 @@ import {
   Type, 
   Code2, 
   Key, 
-  Bell, 
+  Plus,
+  Trash2,
   Save, 
   RotateCcw,
   CheckCircle2,
   Sparkles,
-  Database
+  Zap,
+  Globe,
+  Cpu,
+  Brain
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
@@ -20,21 +24,29 @@ import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import { AIModelSetup } from '@/components/AIModelSetup';
 
+const GROQ_MODELS = [
+  { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B', speed: '560 T/sec' },
+  { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B', speed: '280 T/sec' },
+  { id: 'openai/gpt-oss-120b', label: 'GPT OSS 120B', speed: '500 T/sec' },
+  { id: 'openai/gpt-oss-20b', label: 'GPT OSS 20B', speed: '1000 T/sec' },
+];
+
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
     textSize: 15,
-    notifications: true,
-    devMode: false,
-    apiKey: '',
-    selectedModel: 'gemini-2.0-flash',
-    theme: 'deep-space'
+    theme: 'deep-space',
+    aiMode: 'local', // 'local' | 'cloud'
+    apiKeys: [] as string[],
+    selectedModel: 'llama-3.3-70b-versatile',
   });
+
+  const [newKey, setNewKey] = useState('');
 
   useEffect(() => {
     const saved = localStorage.getItem('quantaly-settings');
     if (saved) {
       try {
-        setSettings(JSON.parse(saved));
+        setSettings(prev => ({ ...prev, ...JSON.parse(saved) }));
       } catch (e) {}
     }
   }, []);
@@ -42,9 +54,9 @@ export default function SettingsPage() {
   const handleSave = () => {
     localStorage.setItem('quantaly-settings', JSON.stringify(settings));
     
+    // Applica stili globali
     const html = document.documentElement;
     html.style.fontSize = settings.textSize + 'px';
-    
     html.classList.remove('dark', 'theme-solarized');
     if (settings.theme === 'solarized') {
       html.classList.add('theme-solarized');
@@ -53,16 +65,24 @@ export default function SettingsPage() {
     }
 
     toast({
-      title: "Core Aggiornato",
-      description: `Profilo: ${settings.theme === 'solarized' ? 'Solarized' : 'Deep Space'} @ ${settings.textSize}px`,
+      title: "Sistema Aggiornato",
+      description: `Motore: ${settings.aiMode === 'local' ? 'GPU Locale' : 'Groq Cloud'}`,
     });
   };
 
-  const reset = () => {
-    if (confirm('Vuoi resettare i dati?')) {
-      localStorage.clear();
-      window.location.reload();
+  const addKey = () => {
+    if (!newKey.trim()) return;
+    if (settings.apiKeys.includes(newKey)) {
+      toast({ variant: 'destructive', title: 'Chiave già esistente' });
+      return;
     }
+    setSettings({ ...settings, apiKeys: [...settings.apiKeys, newKey] });
+    setNewKey('');
+  };
+
+  const removeKey = (index: number) => {
+    const updated = settings.apiKeys.filter((_, i) => i !== index);
+    setSettings({ ...settings, apiKeys: updated });
   };
 
   return (
@@ -80,133 +100,185 @@ export default function SettingsPage() {
               <h1 className="text-3xl font-black tracking-tighter uppercase">
                 Impostazioni <span className="text-primary neon-text">Piattaforma</span>
               </h1>
-              <p className="text-foreground/40 text-[11px] font-bold uppercase tracking-widest">Personalizza il tuo ambiente di studio intelligente.</p>
+              <p className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest italic">Ottimizza la tua esperienza di studio.</p>
             </div>
-            <button onClick={reset} className="flex items-center gap-2 text-[9px] font-black opacity-30 hover:opacity-100 transition-all uppercase tracking-widest p-3 glass-card border-none">
-              <RotateCcw className="w-3.5 h-3.5" /> Wipe Locale
-            </button>
           </header>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
-              <section className="animate-slide-up">
-                <AIModelSetup />
+              
+              {/* SEZIONE AI MODE */}
+              <section className="glass-card p-8 border-primary/20 bg-primary/[0.01]">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-4">
+                    <Brain className="w-6 h-6 text-primary" />
+                    <div>
+                      <h2 className="text-lg font-black uppercase tracking-tight">Motore di Intelligenza</h2>
+                      <p className="text-[9px] text-white/30 uppercase font-bold tracking-widest">Scegli come far girare la tua AI</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                  <button 
+                    onClick={() => setSettings({ ...settings, aiMode: 'local' })}
+                    className={cn(
+                      "p-6 rounded-2xl border-2 transition-all text-left group relative overflow-hidden",
+                      settings.aiMode === 'local' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50"
+                    )}
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <Cpu className={cn("w-5 h-5", settings.aiMode === 'local' ? "text-primary" : "text-white/40")} />
+                      <span className="font-black text-xs uppercase tracking-widest">GPU Locale</span>
+                    </div>
+                    <p className="text-[9px] text-white/40 leading-relaxed uppercase">100% Privacy. Zero Server. Gira nel tuo browser.</p>
+                    {settings.aiMode === 'local' && <CheckCircle2 className="absolute top-4 right-4 w-4 h-4 text-primary" />}
+                  </button>
+
+                  <button 
+                    onClick={() => setSettings({ ...settings, aiMode: 'cloud' })}
+                    className={cn(
+                      "p-6 rounded-2xl border-2 transition-all text-left group relative overflow-hidden",
+                      settings.aiMode === 'cloud' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50"
+                    )}
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <Globe className={cn("w-5 h-5", settings.aiMode === 'cloud' ? "text-primary" : "text-white/40")} />
+                      <span className="font-black text-xs uppercase tracking-widest">Groq Cloud</span>
+                    </div>
+                    <p className="text-[9px] text-white/40 leading-relaxed uppercase">Velocità Turbo. Modelli giganti. Richiede API Key.</p>
+                    {settings.aiMode === 'cloud' && <CheckCircle2 className="absolute top-4 right-4 w-4 h-4 text-primary" />}
+                  </button>
+                </div>
+
+                {settings.aiMode === 'local' ? (
+                  <AIModelSetup />
+                ) : (
+                  <div className="space-y-6 animate-slide-up">
+                    <div className="space-y-4">
+                      <label className="text-[9px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2">
+                        <Key className="w-3 h-3" /> Groq Vault (Multi-Key)
+                      </label>
+                      <div className="flex gap-2">
+                        <input 
+                          type="password"
+                          value={newKey}
+                          onChange={(e) => setNewKey(e.target.value)}
+                          placeholder="Inserisci gsk_..."
+                          className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs outline-none focus:border-primary transition-all font-mono"
+                        />
+                        <button onClick={addKey} className="p-3 bg-primary rounded-xl hover:scale-105 transition-all">
+                          <Plus className="w-5 h-5 text-white" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {settings.apiKeys.map((key, i) => (
+                          <div key={i} className="flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg">
+                            <span className="text-[10px] font-mono text-white/40">gsk_...{key.slice(-4)}</span>
+                            <button onClick={() => removeKey(i)} className="text-destructive hover:text-white transition-colors">
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <label className="text-[9px] font-black uppercase tracking-[0.3em] text-primary block">Seleziona Cervello Cloud</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        {GROQ_MODELS.map((model) => (
+                          <button
+                            key={model.id}
+                            onClick={() => setSettings({ ...settings, selectedModel: model.id })}
+                            className={cn(
+                              "p-4 rounded-xl border text-left transition-all",
+                              settings.selectedModel === model.id ? "border-primary bg-primary/5" : "border-white/5 bg-white/5 opacity-50"
+                            )}
+                          >
+                            <div className="font-black text-[10px] uppercase mb-1">{model.label}</div>
+                            <div className="text-[9px] text-white/30 font-mono">{model.speed}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </section>
 
-              <section className="glass-card p-10 space-y-10 animate-slide-up" style={{ animationDelay: '100ms' }}>
-                <div className="flex items-center gap-4 border-b border-foreground/5 pb-6">
+              {/* SEZIONE INTERFACCIA */}
+              <section className="glass-card p-10 space-y-10 animate-slide-up">
+                <div className="flex items-center gap-4 border-b border-white/5 pb-6">
                   <Palette className="w-5 h-5 text-primary" />
-                  <h2 className="text-lg font-black tracking-tight uppercase">Interfaccia & Temi</h2>
+                  <h2 className="text-lg font-black tracking-tight uppercase">Ambiente di Studio</h2>
                 </div>
 
                 <div className="space-y-10">
                   <div className="space-y-6">
                     <div className="flex justify-between items-center">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/40 flex items-center gap-2">
+                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
                         <Type className="w-3.5 h-3.5" /> Scaling Testi (rem)
                       </label>
-                      <span className="text-primary font-mono font-black text-base">{settings.textSize}px</span>
+                      <span className="text-primary font-mono font-black text-sm">{settings.textSize}px</span>
                     </div>
                     <Slider 
                       value={[settings.textSize]} 
                       onValueChange={(v) => setSettings({...settings, textSize: v[0]})} 
-                      max={20} 
-                      min={12} 
+                      max={18} 
+                      min={13} 
                       step={1}
                       className="cursor-pointer"
                     />
                   </div>
 
                   <div className="space-y-6">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground/40 block">Mood Visivo</label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 block">Visual Profile</label>
+                    <div className="grid grid-cols-2 gap-4">
                       <button 
                         onClick={() => setSettings({...settings, theme: 'deep-space'})}
                         className={cn(
-                          "relative p-5 rounded-2xl border-2 transition-all text-left group overflow-hidden",
-                          settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-foreground/5 bg-foreground/5 opacity-50"
+                          "p-5 rounded-2xl border-2 transition-all text-left",
+                          settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50"
                         )}
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-black text-xs uppercase">Deep Space</span>
-                          {settings.theme === 'deep-space' && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                        </div>
-                        <p className="text-[9px] text-white/40 uppercase tracking-widest">Nebulosa Pink/Cyan</p>
+                        <span className="font-black text-xs uppercase block mb-1">Deep Space</span>
+                        <span className="text-[9px] text-white/30 uppercase">Nebulosa Pink/Cyan</span>
                       </button>
 
                       <button 
                         onClick={() => setSettings({...settings, theme: 'solarized'})}
                         className={cn(
-                          "relative p-5 rounded-2xl border-2 transition-all text-left group overflow-hidden",
-                          settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-foreground/5 bg-foreground/5 opacity-50"
+                          "p-5 rounded-2xl border-2 transition-all text-left",
+                          settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50"
                         )}
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-black text-xs uppercase">Solarized</span>
-                          {settings.theme === 'solarized' && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                        </div>
-                        <p className="text-[9px] text-foreground/40 uppercase tracking-widest">Caldo Accademico</p>
+                        <span className="font-black text-xs uppercase block mb-1">Solarized</span>
+                        <span className="text-[9px] text-white/30 uppercase">Caldo Accademico</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </section>
-
-              <section className={cn(
-                "glass-card p-10 transition-all duration-500",
-                settings.devMode ? "border-accent/30 bg-accent/[0.02]" : "opacity-60"
-              )}>
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-4">
-                    <Code2 className="w-5 h-5 text-accent" />
-                    <div>
-                      <h2 className="text-lg font-black tracking-tight uppercase">Developer Mode</h2>
-                      <p className="text-[9px] font-bold text-foreground/30 uppercase tracking-widest">Fallback API & Debug</p>
-                    </div>
-                  </div>
-                  <Switch checked={settings.devMode} onCheckedChange={(v) => setSettings({...settings, devMode: v})} />
-                </div>
-
-                {settings.devMode && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-top-3 duration-500">
-                    <div className="space-y-3">
-                      <label className="text-[9px] font-black uppercase tracking-[0.3em] text-accent flex items-center gap-2">
-                        <Key className="w-3 h-3" /> Groq API Key (Fallback)
-                      </label>
-                      <input 
-                        type="password"
-                        value={settings.apiKey}
-                        onChange={(e) => setSettings({...settings, apiKey: e.target.value})}
-                        placeholder="gsk_..."
-                        className="w-full bg-foreground/5 border border-foreground/10 rounded-xl px-6 py-3 outline-none focus:border-accent transition-all font-mono text-[10px]"
-                      />
-                    </div>
-                  </div>
-                )}
-              </section>
             </div>
 
-            <div className="lg:col-span-4 space-y-8">
+            <div className="lg:col-span-4">
               <div className="glass-card p-8 space-y-8 sticky top-24">
-                <div className="pt-6 border-t border-foreground/5 space-y-6">
-                  <div className="flex items-center gap-3">
-                    <Database className="w-4 h-4 text-accent" />
-                    <span className="font-black text-[10px] uppercase tracking-widest">Storage Locale</span>
+                <div className="space-y-6 text-center">
+                  <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto text-primary neon-glow">
+                    <Save className="w-8 h-8" />
                   </div>
-                  <div className="p-4 bg-foreground/5 rounded-2xl space-y-3">
-                    <div className="h-1.5 w-full bg-foreground/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-accent neon-glow w-[15%]" />
-                    </div>
-                    <p className="text-[9px] font-mono text-accent">15.2 MB / 500 MB</p>
-                  </div>
+                  <h3 className="font-black uppercase tracking-widest text-sm">Pronto all'Azione?</h3>
+                  <p className="text-[10px] text-white/40 uppercase font-bold leading-relaxed">Le tue preferenze vengono salvate esclusivamente nel tuo browser per garantire la massima privacy.</p>
                 </div>
 
                 <button 
                   onClick={handleSave}
-                  className="w-full py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all flex items-center justify-center gap-3 text-sm uppercase tracking-tight"
+                  className="w-full py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.03] transition-all flex items-center justify-center gap-3 text-xs uppercase tracking-tight"
                 >
-                  <Save className="w-5 h-5" />
                   Salva Core
+                </button>
+
+                <button onClick={() => window.location.reload()} className="w-full py-3 text-[9px] font-black opacity-30 hover:opacity-100 transition-all uppercase tracking-[0.3em] flex items-center justify-center gap-2">
+                  <RotateCcw className="w-3.5 h-3.5" /> Ricarica Sistema
                 </button>
               </div>
             </div>
