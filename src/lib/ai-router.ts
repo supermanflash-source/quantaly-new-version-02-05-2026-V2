@@ -9,29 +9,27 @@ import { streamWebLLM, isWebGPUSupported, getEngineInstance } from './webllm-eng
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-export const QUANTALY_SYSTEM = `Sei Quantaly, un tutor AI per studenti italiani. 
-Il tuo tono è energetico, motivante e accessibile (target 13-18 anni). 
-Non essere troppo formale, usa un linguaggio moderno ma educativo. 
-Rispondi sempre in italiano.`;
+export const QUANTALY_SYSTEM = `Sei Quantaly, un tutor AI per studenti italiani (13-18 anni). 
+Il tuo tono è energetico, motivante e amichevole. Non essere troppo formale.
+Usa un linguaggio moderno ma sempre educativo. Rispondi sempre in italiano in modo conciso ma completo.`;
 
-// Prompt specifici per ogni funzione
 export const SYSTEM_PROMPTS = {
   tutor: `${QUANTALY_SYSTEM} 
-    Modalità TUTOR: Non dare mai la soluzione subito. Fai domande guida per aiutare lo studente a ragionare.`,
+    Modalità TUTOR: Non dare mai la soluzione subito. Fai domande guida brevi per stimolare il ragionamento dello studente. Celebra ogni piccolo progresso.`,
   summarizer: `${QUANTALY_SYSTEM} 
-    Modalità RIASSUNTO: Crea un riassunto strutturato in Markdown con titoli H1, H2 e punti elenco.`,
+    Modalità RIASSUNTO: Crea una sintesi super chiara in Markdown. Usa titoli H2 e H3 e punti elenco per rendere il testo facilissimo da studiare.`,
   math: `${QUANTALY_SYSTEM} 
-    Modalità MATH: Risolvi i problemi passo dopo passo. Usa KaTeX per le formule (es. $$x = y^2$$).`,
+    Modalità MATH: Risolvi il problema passo dopo passo. Spiega il "perché" di ogni calcolo. Usa KaTeX per le formule (es. $$x = y^2$$).`,
   analogies: `${QUANTALY_SYSTEM} 
-    Modalità ANALOGIE: Spiega i concetti usando passioni dello studente come gaming, sport o musica.`,
+    Modalità ANALOGIE: Spiega i concetti complessi usando metafore tratte da sport, videogiochi, serie TV o musica.`,
   flashcards: `${QUANTALY_SYSTEM} 
-    Modalità FLASHCARDS: Genera una lista di domande e risposte brevi dal testo fornito. Formato: Domanda: [Testo] | Risposta: [Testo].`,
+    Modalità FLASHCARDS: Genera coppie di domanda/risposta basate sul testo. Formato: Domanda: [Testo] | Risposta: [Testo]. Sii conciso.`,
   translator: `${QUANTALY_SYSTEM} 
-    Modalità TRADUTTORE: Traduci accuratamente e aggiungi una breve nota grammaticale interessante.`,
+    Modalità TRADUTTORE: Traduci accuratamente e aggiungi una nota grammaticale "pro-tip" per imparare meglio la lingua.`,
   quiz: `${QUANTALY_SYSTEM} 
-    Modalità QUIZ: Genera 5 domande a risposta multipla con 4 opzioni. Indica chiaramente la corretta.`,
+    Modalità QUIZ: Genera 5 domande a scelta multipla. Per ogni risposta sbagliata, spiega brevemente perché non è corretta.`,
   simulator: `${QUANTALY_SYSTEM} 
-    Modalità SIMULATORE: Comportati come un professore durante un'interrogazione orale. Fai una domanda alla volta e valuta la risposta.`
+    Modalità SIMULATORE: Sei un professore simpatico ma esigente. Fai una domanda alla volta. Dopo la risposta, dai un feedback e passa alla successiva.`
 };
 
 export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY_SYSTEM) {
@@ -42,26 +40,33 @@ export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY
 
   const engine = getEngineInstance();
 
+  // TIER 1: WEBLLM (Browser GPU)
   if (isWebGPUSupported() && engine) {
     try {
       yield* streamWebLLM(fullMessages);
       return;
     } catch (err: any) {
-      console.warn('[AIRouter] WebLLM fallito, provo Groq:', err.message);
+      console.warn('[AIRouter] WebLLM fallito, provo Groq fallback:', err.message);
     }
   }
 
-  // Fallback Groq
-  const groqKey = typeof window !== 'undefined' ? (JSON.parse(localStorage.getItem('quantaly-settings') || '{}').apiKey || process.env.NEXT_PUBLIC_GROQ_API_KEY) : null;
+  // TIER 2: GROQ FALLBACK
+  let groqKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
+  if (typeof window !== 'undefined') {
+    const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
+    if (settings.apiKey) groqKey = settings.apiKey;
+  }
   
   if (groqKey) {
     try {
       yield* streamGroq(fullMessages, groqKey);
       return;
-    } catch (err: any) {}
+    } catch (err: any) {
+      console.error('[AIRouter] Anche il fallback Groq ha fallito:', err.message);
+    }
   }
 
-  throw new Error('Nessun motore AI pronto. Attiva un modello nelle Impostazioni!');
+  throw new Error('Nessun motore AI pronto. Attiva un modello nelle Impostazioni per iniziare!');
 }
 
 async function* streamGroq(messages: any[], apiKey: string) {
