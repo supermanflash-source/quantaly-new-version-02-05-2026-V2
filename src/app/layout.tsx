@@ -1,10 +1,9 @@
-
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Quantaly — AI Study Studio',
+  title: 'Quantaly',
   description: 'Browser-Native AI platform for advanced students.',
   manifest: '/manifest.json',
   appleWebApp: {
@@ -62,17 +61,6 @@ export default function RootLayout({
               }
             } catch (e) {
               console.error('Bootstrap error:', e);
-            }
-
-            // Register Service Worker for PWA
-            if ('serviceWorker' in navigator) {
-              window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js').then(function(registration) {
-                  console.log('SW registered:', registration.scope);
-                }, function(err) {
-                  console.log('SW registration failed:', err);
-                });
-              });
             }
           })();
         `}} />

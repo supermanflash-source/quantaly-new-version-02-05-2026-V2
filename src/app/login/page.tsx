@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Zap, Smartphone, CheckCircle, ArrowRight } from 'lucide-react';
+import { Zap, Smartphone, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LoginPage() {

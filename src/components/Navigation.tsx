@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -124,8 +123,8 @@ export function Navbar() {
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 p-0 bg-[#0A0A0A] border-r border-white/5">
-              <SheetTitle className="sr-only">Menu di Navigazione</SheetTitle>
-              <SheetDescription className="sr-only">Naviga tra gli strumenti di Quantaly</SheetDescription>
+              <SheetTitle className="sr-only">Navigazione Quantaly</SheetTitle>
+              <SheetDescription className="sr-only">Naviga tra gli strumenti dello studio.</SheetDescription>
               <div className="p-6 flex flex-col h-full">
                 <div className="flex items-center justify-between mb-8">
                   <Link href="/" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>

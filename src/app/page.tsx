@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -9,10 +8,8 @@ import {
   BrainCircuit, 
   Calculator, 
   Zap,
-  Lightbulb,
-  ArrowRight,
   Sparkles,
-  Search,
+  ArrowRight,
   Network,
   SearchCode,
   Layers,
@@ -104,12 +101,12 @@ export default function Dashboard() {
               <Sparkles className="w-3 h-3" />
               L'AI del futuro è nel tuo browser
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter leading-tight lg:leading-none">
-              Potenzia il tuo <br className="hidden sm:block" />
-              <span className="text-primary neon-text italic">apprendimento.</span>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter leading-tight lg:leading-none uppercase">
+              Benvenuto in <br className="hidden sm:block" />
+              <span className="text-primary neon-text italic">QUANTALY</span>
             </h1>
             <p className="text-white/40 text-sm lg:text-lg max-w-xl leading-relaxed font-medium">
-              Quantaly è lo studio AI Private-by-Design. Tutti i modelli girano sulla tua GPU locale per velocità e privacy totali.
+              Studio AI Private-by-Design. Tutti i modelli girano sulla tua GPU locale o tramite Groq Cloud per velocità e privacy totali.
             </p>
           </header>
 
@@ -152,7 +149,7 @@ export default function Dashboard() {
               <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-widest flex items-center gap-2"><ShieldCheck className="w-3 h-3" /> GDPR Safe</span>
               <span className="text-[8px] lg:text-[9px] font-bold uppercase tracking-widest flex items-center gap-2"><Cpu className="w-3 h-3" /> WebGPU Powered</span>
             </div>
-            <span className="text-[8px] lg:text-[9px] font-mono tracking-widest uppercase">Quantaly v4.5.1</span>
+            <span className="text-[8px] lg:text-[9px] font-mono tracking-widest uppercase font-bold">Quantaly v4.5.1</span>
           </footer>
         </div>
       </main>
