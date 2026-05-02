@@ -18,10 +18,11 @@ export default function TeacherModePage() {
     setResult(null);
 
     try {
-      const result = await generate([
-        { role: 'user', content: `Genera verifiche speculari da questo testo:\n\n${text}` }
+      const promptText = `Genera verifiche speculari (Variante A e Variante B) da questo materiale di studio. Le domande devono essere di difficoltà equivalente ma diverse nella formulazione. Testo:\n\n${text}`;
+      const res = await generate([
+        { role: 'user', content: promptText }
       ], SYSTEM_PROMPTS.teacherMode);
-      setResult(result);
+      setResult(res);
       
       const registry = JSON.parse(localStorage.getItem('quantaly-registry') || '[]');
       registry.push({ 
@@ -44,29 +45,29 @@ export default function TeacherModePage() {
       <Sidebar />
       <Navbar />
       
-      <main className="pl-64 pt-16 min-h-screen">
-        <div className="p-8 max-w-5xl mx-auto space-y-10">
+      <main className="lg:pl-64 pt-20 min-h-screen">
+        <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-10">
           <header className="animate-slide-up">
-            <h1 className="text-3xl font-black tracking-tight mb-2 uppercase">
-              Teacher <span className="text-primary neon-text">Mode</span>
+            <h1 className="text-2xl lg:text-3xl font-black tracking-tight mb-2 uppercase">
+              Teacher <span className="text-primary neon-text italic">Mode</span>
             </h1>
-            <p className="text-white/50 text-xs font-bold uppercase tracking-widest">Crea verifiche speculari in un click. Ideale per docenti e gruppi di studio.</p>
+            <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest">Crea verifiche speculari in un click. Ideale per docenti e gruppi di studio.</p>
           </header>
 
           <div className="space-y-6 animate-slide-up">
-            <div className="glass-card p-8">
-              <label className="block text-[10px] font-black text-white/30 uppercase tracking-[0.3em] mb-4">Materiale della Lezione</label>
+            <div className="glass-card p-6 lg:p-8">
+              <label className="block text-[9px] font-black text-white/30 uppercase tracking-[0.3em] mb-4">Materiale della Lezione</label>
               <textarea 
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Incolla qui il testo della lezione o gli argomenti d'esame..."
-                className="w-full h-48 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-sm"
+                className="w-full h-48 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-xs lg:text-sm"
               />
               <div className="flex justify-end">
                 <button 
                   onClick={handleGenerate}
                   disabled={isGenerating || !text.trim()}
-                  className="flex items-center gap-3 px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 text-[11px] uppercase tracking-widest"
+                  className="w-full lg:w-auto flex items-center justify-center gap-3 px-10 py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 text-[11px] uppercase tracking-widest"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSignature className="w-4 h-4" />}
                   Genera Varianti
@@ -75,12 +76,12 @@ export default function TeacherModePage() {
             </div>
 
             {result && (
-              <div className="glass-card p-10 animate-slide-up border-primary/20 relative">
+              <div className="glass-card p-6 lg:p-10 animate-slide-up border-primary/20 relative">
                 <div className="flex items-center gap-3 mb-8 text-primary">
                   <Sparkles className="w-4 h-4" />
                   <span className="text-[10px] font-black uppercase tracking-[0.4em]">Verifiche Speculari Pronte</span>
                 </div>
-                <div className="prose prose-invert max-w-none text-white/80 leading-relaxed text-sm whitespace-pre-wrap font-sans bg-white/[0.02] p-6 rounded-2xl border border-white/5">
+                <div className="prose prose-invert max-w-none text-white/80 leading-relaxed text-xs lg:text-sm whitespace-pre-wrap font-sans bg-white/[0.02] p-6 rounded-2xl border border-white/5">
                   {result}
                 </div>
               </div>
