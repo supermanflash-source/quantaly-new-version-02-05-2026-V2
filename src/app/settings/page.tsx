@@ -64,6 +64,9 @@ export default function SettingsPage() {
       html.classList.add('dark');
     }
 
+    // Invia evento custom per aggiornare istantaneamente isGroqActive in tutto il sito
+    window.dispatchEvent(new Event('quantaly-settings-updated'));
+
     toast({
       title: "Sistema Aggiornato",
       description: `Motore: ${settings.aiMode === 'local' ? 'GPU Locale' : 'Groq Cloud'}`,
@@ -274,7 +277,7 @@ export default function SettingsPage() {
                   onClick={handleSave}
                   className="w-full py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.03] transition-all flex items-center justify-center gap-3 text-xs uppercase tracking-tight"
                 >
-                  Salva Core
+                  Salva Modifiche
                 </button>
 
                 <button onClick={() => window.location.reload()} className="w-full py-3 text-[9px] font-black opacity-30 hover:opacity-100 transition-all uppercase tracking-[0.3em] flex items-center justify-center gap-2">

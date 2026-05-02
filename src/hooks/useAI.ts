@@ -82,11 +82,19 @@ export function useAI() {
         checkGroqStatus();
       }
     };
+    
+    // Listener per evento custom "quantaly-settings-updated" per aggiornamento istantaneo nello stesso tab
+    const handleCustomUpdate = () => {
+      checkGroqStatus();
+    };
+
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('quantaly-settings-updated', handleCustomUpdate);
 
     return () => {
       listeners.delete(handler);
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('quantaly-settings-updated', handleCustomUpdate);
     };
   }, [checkGroqStatus]);
 
