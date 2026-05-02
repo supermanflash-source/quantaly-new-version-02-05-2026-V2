@@ -32,7 +32,7 @@ export default function LoginPage() {
         title: 'Errore Accesso',
         description: error.code === 'auth/invalid-credential' 
           ? 'Email o password errate.' 
-          : 'Si è verificato un errore durante l\'accesso.',
+          : 'Chiave API non valida o errore di configurazione. Verifica la Console Firebase.',
       });
     } finally {
       setIsLoading(false);
@@ -55,15 +55,15 @@ export default function LoginPage() {
       
       if (error.code === 'auth/unauthorized-domain') {
         errorMessage = "Questo dominio non è autorizzato nella Console Firebase. Aggiungi l'URL attuale ai 'Authorized Domains'.";
+      } else if (error.code === 'auth/api-key-not-valid') {
+        errorMessage = "La chiave API di Firebase non è valida. Controlla la configurazione nel progetto.";
       } else if (error.code === 'auth/popup-closed-by-user') {
         errorMessage = "Hai chiuso il popup prima di completare l'accesso.";
-      } else if (error.code === 'auth/cancelled-popup-request') {
-        errorMessage = "Richiesta annullata. Riprova tra un istante.";
       }
 
       toast({
         variant: 'destructive',
-        title: 'Errore Google Login',
+        title: 'Errore Autenticazione',
         description: errorMessage,
       });
     } finally {
@@ -72,7 +72,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#05040a] flex flex-col md:flex-row overflow-hidden selection:bg-primary/30">
+    <div className="min-h-screen bg-[#05040a] flex flex-col md:flex-row overflow-hidden selection:bg-primary/30 text-white">
       <div className="absolute top-0 left-0 w-full h-full -z-10 opacity-30">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/20 blur-[150px] rounded-full animate-pulse" />
       </div>
