@@ -1,0 +1,34 @@
+
+{
+  "version": "1.0",
+  "models": {
+    "SmolLM2-360M-Instruct-q4f16_1-MLC": {
+      "label": "Ultra Veloce (360M)",
+      "sizeMB": 200,
+      "description": "Per tutti i dispositivi",
+      "mlcModelId": "SmolLM2-360M-Instruct-q4f16_1-MLC",
+      "minVRAM_GB": 0
+    },
+    "Llama-3.2-1B-Instruct-q4f32_1-MLC": {
+      "label": "Veloce (1B)",
+      "sizeMB": 700,
+      "description": "Buona qualità per laptop",
+      "mlcModelId": "Llama-3.2-1B-Instruct-q4f32_1-MLC",
+      "minVRAM_GB": 2
+    },
+    "Llama-3.2-3B-Instruct-q4f16_1-MLC": {
+      "label": "Bilanciato (3B)",
+      "sizeMB": 1800,
+      "description": "Ottima qualità",
+      "mlcModelId": "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+      "minVRAM_GB": 4
+    },
+    "Llama-3.1-8B-Instruct-q4f32_1-MLC": {
+      "label": "Alta Qualità (8B)",
+      "sizeMB": 4700,
+      "description": "Massima qualità",
+      "mlcModelId": "Llama-3.1-8B-Instruct-q4f32_1-MLC",
+      "minVRAM_GB": 6
+    }
+  }
+}

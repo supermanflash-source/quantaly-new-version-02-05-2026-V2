@@ -1,31 +1,33 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
 import { Send, User, Bot, Loader2, Sparkles, History } from 'lucide-react';
-import { aiTutorConversation, AITutorConversationInput } from '@/ai/flows/ai-tutor-conversation-flow';
+import { useAI } from '@/hooks/useAI';
+import { AIModelSetup } from '@/components/AIModelSetup';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 
 type Message = {
-  role: 'user' | 'model';
+  role: 'user' | 'model' | 'assistant';
   content: string;
 };
 
 export default function TutorPage() {
+  const { stream, isGenerating, localModelStatus } = useAI();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [currentResponse, setCurrentResponse] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Carica messaggi salvati o setta messaggio di benvenuto
     const saved = localStorage.getItem('tutor-chat');
     if (saved) {
       setMessages(JSON.parse(saved));
     } else {
       setMessages([
-        { role: 'model', content: 'Ciao Marco! 👋 Sono il tuo tutor AI dedicato. Su quale argomento vorresti approfondire oggi? Posso aiutarti a capire concetti difficili facendoti le domande giuste invece di darti subito la soluzione.' }
+        { role: 'model', content: 'Ciao! 👋 Sono il tuo tutor AI locale. Grazie alla tecnologia WebGPU, posso aiutarti a studiare direttamente dal tuo browser senza inviare i tuoi dati su server esterni. Di cosa vogliamo parlare oggi?' }
       ]);
     }
   }, []);
@@ -37,35 +39,31 @@ export default function TutorPage() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, currentResponse]);
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isGenerating) return;
 
     const userMsg = input;
     setInput('');
     const newMessages: Message[] = [...messages, { role: 'user', content: userMsg }];
     setMessages(newMessages);
-    setIsLoading(true);
+    setCurrentResponse('');
 
-    try {
-      const response = await aiTutorConversation({
-        chatHistory: newMessages.slice(-20),
-        currentMessage: userMsg,
-        subject: 'Generale'
-      });
-
-      setMessages([...newMessages, { role: 'model', content: response.responseMessage }]);
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Errore di connessione AI",
-        description: "Controlla le tue impostazioni API o riprova più tardi.",
-      });
-      setMessages([...newMessages, { role: 'model', content: "Ops! Qualcosa è andato storto nella nebulosa AI. Possiamo riprovare tra un momento?" }]);
-    } finally {
-      setIsLoading(false);
-    }
+    let fullText = '';
+    
+    await stream(
+      newMessages.map(m => ({ role: m.role === 'model' ? 'assistant' : m.role, content: m.content })),
+      undefined,
+      (chunk) => {
+        fullText += chunk;
+        setCurrentResponse(prev => prev + chunk);
+      },
+      () => {
+        setMessages(prev => [...prev, { role: 'model', content: fullText }]);
+        setCurrentResponse('');
+      }
+    );
   };
 
   const clearChat = () => {
@@ -81,92 +79,108 @@ export default function TutorPage() {
       <Navbar />
       
       <main className="pl-64 pt-16 h-screen flex flex-col">
-        {/* Header Chat */}
-        <div className="px-8 py-4 border-b border-white/5 flex items-center justify-between bg-black/20 backdrop-blur-md">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm tracking-tight">AI Tutor Session</h3>
-              <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Ottimizzato per l'apprendimento attivo</p>
-            </div>
+        {localModelStatus === 'idle' && (
+          <div className="flex-1 flex items-center justify-center p-8">
+            <AIModelSetup />
           </div>
-          <button 
-            onClick={clearChat}
-            className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/40 hover:text-white"
-            title="Svuota Cronologia"
-          >
-            <History className="w-5 h-5" />
-          </button>
-        </div>
+        )}
 
-        {/* Area Messaggi */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-custom" ref={scrollRef}>
-          <div className="max-w-3xl mx-auto space-y-8">
-            {messages.map((msg, i) => (
-              <div 
-                key={i} 
-                className={cn(
-                  "flex gap-5 animate-slide-up",
-                  msg.role === 'user' ? "flex-row-reverse" : "flex-row"
-                )}
-              >
-                <div className={cn(
-                  "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border-2",
-                  msg.role === 'user' 
-                    ? "bg-white/5 border-white/10 text-white" 
-                    : "bg-primary border-primary/20 neon-glow text-white"
-                )}>
-                  {msg.role === 'user' ? <User className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
+        {localModelStatus !== 'idle' && (
+          <>
+            <div className="px-8 py-4 border-b border-white/5 flex items-center justify-between bg-black/20 backdrop-blur-md">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
+                  <Sparkles className="w-6 h-6" />
                 </div>
-                <div className={cn(
-                  "p-6 rounded-3xl max-w-[85%] border shadow-2xl leading-relaxed text-base",
-                  msg.role === 'user' 
-                    ? "bg-white/[0.03] border-white/10 rounded-tr-none text-white/80" 
-                    : "bg-primary/5 border-primary/20 rounded-tl-none text-white"
-                )}>
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                <div>
+                  <h3 className="font-bold text-sm tracking-tight">Sessione Tutor Locale</h3>
+                  <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Privacy-First Apprendimento</p>
                 </div>
               </div>
-            ))}
-            {isLoading && (
-              <div className="flex gap-5 animate-pulse">
-                <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center border-2 border-primary/10">
-                  <Loader2 className="w-6 h-6 text-primary animate-spin" />
-                </div>
-                <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 w-32 h-16 rounded-tl-none" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Input Chat */}
-        <div className="p-8 bg-black/40 backdrop-blur-3xl border-t border-white/5">
-          <div className="max-w-3xl mx-auto relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-3xl blur opacity-20 group-focus-within:opacity-40 transition-opacity" />
-            <div className="relative">
-              <input 
-                type="text" 
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                placeholder="Spiega l'argomento che ti mette in difficoltà..."
-                className="w-full bg-[#05040a] border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-2xl py-5 pl-8 pr-16 text-white outline-none transition-all placeholder:text-white/20 shadow-2xl"
-              />
               <button 
-                onClick={handleSend}
-                disabled={isLoading || !input.trim()}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-xl bg-primary text-white neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                onClick={clearChat}
+                className="p-2 hover:bg-white/5 rounded-xl transition-colors text-white/40 hover:text-white"
+                title="Svuota Cronologia"
               >
-                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Send className="w-6 h-6" />}
+                <History className="w-5 h-5" />
               </button>
             </div>
-          </div>
-          <p className="text-center mt-4 text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">
-            Quantaly Tutor: Impara a ragionare, non solo a rispondere
-          </p>
-        </div>
+
+            <div className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-custom" ref={scrollRef}>
+              <div className="max-w-3xl mx-auto space-y-8">
+                {messages.map((msg, i) => (
+                  <div 
+                    key={i} 
+                    className={cn(
+                      "flex gap-5 animate-slide-up",
+                      msg.role === 'user' ? "flex-row-reverse" : "flex-row"
+                    )}
+                  >
+                    <div className={cn(
+                      "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border-2",
+                      msg.role === 'user' 
+                        ? "bg-white/5 border-white/10 text-white" 
+                        : "bg-primary border-primary/20 neon-glow text-white"
+                    )}>
+                      {msg.role === 'user' ? <User className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
+                    </div>
+                    <div className={cn(
+                      "p-6 rounded-3xl max-w-[85%] border shadow-2xl leading-relaxed text-base",
+                      msg.role === 'user' 
+                        ? "bg-white/[0.03] border-white/10 rounded-tr-none text-white/80" 
+                        : "bg-primary/5 border-primary/20 rounded-tl-none text-white"
+                    )}>
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    </div>
+                  </div>
+                ))}
+                
+                {currentResponse && (
+                  <div className="flex gap-5 animate-slide-up">
+                    <div className="w-12 h-12 rounded-2xl bg-primary border-primary/20 neon-glow text-white flex items-center justify-center shrink-0">
+                      <Bot className="w-6 h-6" />
+                    </div>
+                    <div className="p-6 rounded-3xl max-w-[85%] border shadow-2xl bg-primary/5 border-primary/20 rounded-tl-none text-white">
+                      <p className="whitespace-pre-wrap">{currentResponse}<span className="inline-block w-2 h-5 bg-primary ml-1 animate-pulse" /></p>
+                    </div>
+                  </div>
+                )}
+
+                {isGenerating && !currentResponse && (
+                  <div className="flex gap-5 animate-pulse">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center border-2 border-primary/10">
+                      <Loader2 className="w-6 h-6 text-primary animate-spin" />
+                    </div>
+                    <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 w-32 h-16 rounded-tl-none" />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="p-8 bg-black/40 backdrop-blur-3xl border-t border-white/5">
+              <div className="max-w-3xl mx-auto relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-3xl blur opacity-20 group-focus-within:opacity-40 transition-opacity" />
+                <div className="relative">
+                  <input 
+                    type="text" 
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    placeholder="Chiedi pure, l'AI gira sulla tua GPU..."
+                    className="w-full bg-[#05040a] border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-2xl py-5 pl-8 pr-16 text-white outline-none transition-all placeholder:text-white/20 shadow-2xl"
+                  />
+                  <button 
+                    onClick={handleSend}
+                    disabled={isGenerating || !input.trim()}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-xl bg-primary text-white neon-glow hover:scale-[1.05] active:scale-[0.95] transition-all disabled:opacity-50"
+                  >
+                    {isGenerating ? <Loader2 className="w-6 h-6 animate-spin" /> : <Send className="w-6 h-6" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </main>
     </div>
   );
