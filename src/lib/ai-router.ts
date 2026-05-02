@@ -1,8 +1,9 @@
+
 /**
  * ai-router.ts
  * Gestisce il routing delle richieste AI:
- * 1. WebLLM in-browser (priorità privacy)
- * 2. Groq API Cloud (priorità potenza) con rotazione chiavi
+ * 1. Groq API Cloud (priorità potenza, se configurato)
+ * 2. WebLLM in-browser (priorità privacy, se attivato)
  */
 
 import { streamWebLLM, isWebGPUSupported, getEngineInstance } from './webllm-engine';
@@ -44,12 +45,11 @@ export const SYSTEM_PROMPTS = {
 let keyRotationIndex = 0;
 
 export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY_SYSTEM) {
-  const settings = typeof window !== 'undefined' 
-    ? JSON.parse(localStorage.getItem('quantaly-settings') || '{}') 
-    : {};
+  const settingsStr = typeof window !== 'undefined' ? localStorage.getItem('quantaly-settings') : null;
+  const settings = settingsStr ? JSON.parse(settingsStr) : {};
 
   const useCloud = settings.aiMode === 'cloud';
-  const apiKeys = settings.apiKeys || [];
+  const apiKeys = Array.isArray(settings.apiKeys) ? settings.apiKeys : [];
   const model = settings.selectedModel || 'llama-3.3-70b-versatile';
 
   const fullMessages = [
@@ -57,13 +57,14 @@ export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY
     ...messages
   ];
 
-  // TIER 1: CLOUD GROQ (Se selezionato o se WebLLM non è pronto)
+  // TIER 1: CLOUD GROQ (Se selezionato E ci sono chiavi)
   if (useCloud && apiKeys.length > 0) {
     try {
       // Rotazione intelligente della chiave
       const key = apiKeys[keyRotationIndex % apiKeys.length];
       keyRotationIndex++;
       
+      console.log(`[AIRouter] Tentativo Cloud Groq con modello: ${model}`);
       yield* streamGroq(fullMessages, key, model);
       return;
     } catch (err: any) {
@@ -75,6 +76,7 @@ export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY
   const engine = getEngineInstance();
   if (isWebGPUSupported() && engine) {
     try {
+      console.log(`[AIRouter] Inferenza Locale attiva`);
       yield* streamWebLLM(fullMessages);
       return;
     } catch (err: any) {
@@ -82,7 +84,7 @@ export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY
     }
   }
 
-  throw new Error('Nessun motore AI pronto. Controlla le impostazioni!');
+  throw new Error('Nessun motore AI configurato. Vai nelle Impostazioni e attiva l\'AI Locale o inserisci una chiave Groq.');
 }
 
 async function* streamGroq(messages: any[], apiKey: string, model: string) {
