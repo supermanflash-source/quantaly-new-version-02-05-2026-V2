@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "landing-hero",
+      "description": "Abstract futuristic neon background",
+      "imageUrl": "https://picsum.photos/seed/quantaly-hero/1200/800",
+      "imageHint": "neon futuristic"
+    },
+    {
+      "id": "student-profile",
+      "description": "Student avatar",
+      "imageUrl": "https://picsum.photos/seed/student/200/200",
+      "imageHint": "student profile"
+    }
+  ]
+}
