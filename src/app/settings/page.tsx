@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
+import { AIModelSetup } from '@/components/AIModelSetup';
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
@@ -93,6 +94,11 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-8">
+              {/* HUB AI SECTION */}
+              <section className="animate-slide-up" style={{ animationDelay: '50ms' }}>
+                <AIModelSetup />
+              </section>
+
               {/* INTERFACCIA SECTION */}
               <section className="glass-card p-10 space-y-10 animate-slide-up" style={{ animationDelay: '100ms' }}>
                 <div className="flex items-center gap-4 border-b border-foreground/5 pb-6">
