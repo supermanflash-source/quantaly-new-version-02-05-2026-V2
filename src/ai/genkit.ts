@@ -1,7 +1,2 @@
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
-
-export const ai = genkit({
-  plugins: [googleAI()],
-  model: 'googleai/gemini-2.5-flash',
-});
+// File rimosso. Quantaly utilizza esclusivamente AI locale nel browser tramite WebLLM.
+export const ai = null;
