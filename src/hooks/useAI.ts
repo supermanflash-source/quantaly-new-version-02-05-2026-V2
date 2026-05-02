@@ -1,5 +1,5 @@
 /**
- * useAI.ts — Hook globale per gestire l'AI locale nel browser.
+ * useAI.ts — Hook globale per gestire l'AI locale nel browser o Groq Cloud.
  * Utilizza uno stato condiviso esterno per evitare desincronizzazioni tra componenti.
  */
 
@@ -44,10 +44,21 @@ export function useAI() {
   const [isGroqActive, setIsGroqActive] = useState(false);
   const abortRef = useRef(false);
 
+  // Funzione per controllare lo stato di Groq basato sulle impostazioni locali
   const checkGroqStatus = useCallback(() => {
     if (typeof window !== 'undefined') {
-      const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
-      setIsGroqActive(settings.aiMode === 'cloud' && settings.apiKeys?.length > 0);
+      try {
+        const settingsStr = localStorage.getItem('quantaly-settings');
+        if (settingsStr) {
+          const settings = JSON.parse(settingsStr);
+          const active = settings.aiMode === 'cloud' && settings.apiKeys && settings.apiKeys.length > 0;
+          setIsGroqActive(active);
+        } else {
+          setIsGroqActive(false);
+        }
+      } catch (e) {
+        setIsGroqActive(false);
+      }
     }
   }, []);
 
@@ -65,11 +76,23 @@ export function useAI() {
       notify();
     }
 
+    // Listener per i cambiamenti di localStorage (impostazioni)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'quantaly-settings') {
+        checkGroqStatus();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+
     return () => {
       listeners.delete(handler);
+      window.removeEventListener('storage', handleStorageChange);
     };
   }, [checkGroqStatus]);
 
+  /**
+   * Inizializza il modello locale
+   */
   const activateLocalModel = useCallback(async (modelKey: string | null = null) => {
     globalStatus = 'detecting';
     notify();
@@ -81,7 +104,7 @@ export function useAI() {
         modelConfig = MODEL_CONFIGS[modelKey];
       } else {
         modelConfig = await detectOptimalModel();
-        if (!modelConfig) throw new Error('WebGPU non supportato.');
+        if (!modelConfig) throw new Error('WebGPU non supportato su questo browser.');
       }
 
       globalSelectedModel = modelConfig;
@@ -107,10 +130,13 @@ export function useAI() {
     }
   }, []);
 
+  /**
+   * Versione streaming per chat e tutor
+   */
   const stream = useCallback(async (
     messages: any[],
     systemPrompt: string = QUANTALY_SYSTEM,
-    onChunk: (chunk: string = "") => void = () => {},
+    onChunk: (chunk: string) => void = () => {},
     onDone: () => void = () => {}
   ) => {
     setIsGenerating(true);
@@ -134,6 +160,9 @@ export function useAI() {
     }
   }, []);
 
+  /**
+   * Versione non-streaming per task veloci
+   */
   const generate = useCallback(async (messages: any[], systemPrompt: string = QUANTALY_SYSTEM) => {
     setIsGenerating(true);
     setError(null);
