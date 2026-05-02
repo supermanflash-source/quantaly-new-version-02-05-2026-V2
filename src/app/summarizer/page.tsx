@@ -9,7 +9,7 @@ import { AIModelSetup } from '@/components/AIModelSetup';
 import { toast } from '@/hooks/use-toast';
 
 export default function SummarizerPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating, localModelStatus, isGroqActive } = useAI();
   const [text, setText] = useState('');
   const [detailLevel, setDetailLevel] = useState<'brief' | 'medium' | 'complete'>('medium');
   const [summary, setSummary] = useState<string | null>(null);
@@ -19,8 +19,8 @@ export default function SummarizerPage() {
     setSummary(null);
 
     try {
-      const prompt = `Riassumi questo testo in modo ${detailLevel === 'brief' ? 'molto sintetico' : detailLevel === 'medium' ? 'equilibrato' : 'dettagliato'}. Mantieni un tono energetico e utile per lo studio. Testo:\n\n${text}`;
-      const result = await generate([{ role: 'user', content: prompt }], SYSTEM_PROMPTS.summarizer);
+      const promptText = `Riassumi questo testo in modo ${detailLevel === 'brief' ? 'molto sintetico' : detailLevel === 'medium' ? 'equilibrato' : 'dettagliato'}. Mantieni un tono energetico e utile per lo studio. Testo:\n\n${text}`;
+      const result = await generate([{ role: 'user', content: promptText }], SYSTEM_PROMPTS.summarizer);
       setSummary(result);
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Errore Generazione', description: error.message });
@@ -34,6 +34,8 @@ export default function SummarizerPage() {
     }
   };
 
+  const showSetup = localModelStatus === 'idle' && !isGroqActive;
+
   return (
     <div className="min-h-screen">
       <Sidebar />
@@ -42,14 +44,14 @@ export default function SummarizerPage() {
       <main className="pl-64 pt-16 min-h-screen">
         <div className="p-8 max-w-4xl mx-auto space-y-10">
           <header className="animate-slide-up">
-            <h1 className="text-3xl font-black tracking-tight mb-2">
-              Riassunto <span className="text-primary neon-text">Intelligente</span>
+            <h1 className="text-3xl font-black tracking-tight mb-2 uppercase">
+              Riassunto <span className="text-primary neon-text italic">Intelligente</span>
             </h1>
-            <p className="text-white/50 text-sm">Trasforma capitoli lunghi in sintesi perfette per studiare in metà tempo.</p>
+            <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest">Trasforma capitoli lunghi in sintesi perfette per studiare in metà tempo.</p>
           </header>
 
           <div className="space-y-6 animate-slide-up">
-            {localModelStatus === 'idle' && <AIModelSetup />}
+            {showSetup && <AIModelSetup />}
 
             <div className="glass-card p-6">
               <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Incolla qui il testo del libro</label>
@@ -79,7 +81,7 @@ export default function SummarizerPage() {
 
                 <button 
                   onClick={handleSummarize}
-                  disabled={isGenerating || !text.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !text.trim() || (localModelStatus === 'idle' && !isGroqActive)}
                   className="flex items-center gap-2 px-8 py-3 bg-primary text-white font-bold rounded-xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 text-[10px] uppercase tracking-tight"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
@@ -97,7 +99,9 @@ export default function SummarizerPage() {
                 </div>
                 <div className="flex items-center gap-2 mb-6 text-primary">
                   <BookOpen className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Risultato della tua AI locale</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">
+                    {isGroqActive ? 'Sintesi Cloud Pro' : 'Sintesi elaborata in locale'}
+                  </span>
                 </div>
                 <div className="prose prose-invert max-w-none text-white/90 leading-relaxed text-sm whitespace-pre-wrap font-sans">
                   {summary}

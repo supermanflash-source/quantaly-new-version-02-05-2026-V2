@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { Send, User, Bot, Loader2, Sparkles, History, BrainCircuit } from 'lucide-react';
+import { Send, User, Bot, Loader2, History, BrainCircuit } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { AIModelSetup } from '@/components/AIModelSetup';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ type Message = {
 };
 
 export default function TutorPage() {
-  const { stream, isGenerating, localModelStatus } = useAI();
+  const { stream, isGenerating, localModelStatus, isGroqActive } = useAI();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [currentResponse, setCurrentResponse] = useState('');
@@ -25,7 +25,7 @@ export default function TutorPage() {
       setMessages(JSON.parse(saved));
     } else {
       setMessages([
-        { role: 'model', content: 'Ciao! 👋 Sono il tuo tutor AI locale. Grazie alla tecnologia WebGPU, posso aiutarti a studiare direttamente dal tuo browser in modo privato. Di cosa vogliamo parlare oggi?' }
+        { role: 'model', content: 'Ciao! 👋 Sono il tuo tutor AI. Posso aiutarti a studiare in modo interattivo e privato. Di cosa vogliamo parlare oggi?' }
       ]);
     }
   }, []);
@@ -71,13 +71,16 @@ export default function TutorPage() {
     }
   };
 
+  // Se Groq è attivo o il modello locale è pronto, mostriamo la chat. Altrimenti setup.
+  const showSetup = localModelStatus === 'idle' && !isGroqActive;
+
   return (
     <div className="min-h-screen flex flex-col">
       <Sidebar />
       <Navbar />
       
       <main className="pl-64 pt-16 h-screen flex flex-col">
-        {localModelStatus === 'idle' ? (
+        {showSetup ? (
           <div className="flex-1 flex items-center justify-center p-8">
             <AIModelSetup />
           </div>
@@ -90,10 +93,12 @@ export default function TutorPage() {
                   <BrainCircuit className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm uppercase tracking-tight">Tutor Locale</h3>
+                  <h3 className="font-black text-sm uppercase tracking-tight">AI Tutor</h3>
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                    <p className="text-[9px] text-white/40 uppercase tracking-[0.2em] font-bold">Privacy-First Hub</p>
+                    <p className="text-[9px] text-white/40 uppercase tracking-[0.2em] font-bold">
+                      {isGroqActive ? 'Groq Turbo Engine' : 'GPU Local Engine'}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -170,7 +175,7 @@ export default function TutorPage() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Chiedi pure al tuo tutor locale..."
+                    placeholder="Chiedi pure al tuo tutor..."
                     className="w-full bg-[#08080c] border border-white/10 focus:border-primary/50 focus:ring-0 rounded-[1.8rem] py-6 pl-10 pr-20 text-white outline-none transition-all placeholder:text-white/10 text-sm shadow-2xl"
                   />
                   <button 
@@ -183,7 +188,7 @@ export default function TutorPage() {
                 </div>
               </div>
               <p className="text-center text-[9px] text-white/10 font-bold uppercase tracking-[0.4em] mt-6">
-                L'inferenza sta avvenendo interamente sulla tua GPU
+                {isGroqActive ? 'Potenziato dal Cloud' : 'Inferenza locale via WebGPU'}
               </p>
             </div>
           </div>

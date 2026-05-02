@@ -41,6 +41,7 @@ export function useAI() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [webGPUSupported, setWebGPUSupported] = useState<boolean | null>(null);
+  const [isGroqActive, setIsGroqActive] = useState(false);
   const abortRef = useRef(false);
 
   useEffect(() => {
@@ -48,6 +49,12 @@ export function useAI() {
     listeners.add(handler);
     
     setWebGPUSupported(isWebGPUSupported());
+    
+    // Rileva se Groq è attivo
+    if (typeof window !== 'undefined') {
+      const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
+      setIsGroqActive(settings.aiMode === 'cloud' && settings.apiKeys?.length > 0);
+    }
     
     // Sincronizzazione iniziale se l'engine esiste già
     const engine = getEngineInstance();
@@ -149,6 +156,7 @@ export function useAI() {
     downloadText: state.text,
     selectedModel: state.model,
     webGPUSupported,
+    isGroqActive, // Nuovo flag per sapere se Groq è configurato
     isGenerating,
     error,
     activateLocalModel,
