@@ -29,7 +29,15 @@ export const SYSTEM_PROMPTS = {
   quiz: `${QUANTALY_SYSTEM} 
     Modalità QUIZ: Genera 5 domande a scelta multipla. Per ogni risposta sbagliata, spiega brevemente perché non è corretta.`,
   simulator: `${QUANTALY_SYSTEM} 
-    Modalità SIMULATORE: Sei un professore simpatico ma esigente. Fai una domanda alla volta. Dopo la risposta, dai un feedback e passa alla successiva.`
+    Modalità SIMULATORE: Sei un professore simpatico ma esigente. Fai una domanda alla volta. Dopo la risposta, dai un feedback e passa alla successiva.`,
+  teacherMode: `${QUANTALY_SYSTEM} 
+    Modalità TEACHER: Genera due varianti di una verifica (Variante A e Variante B) con lo stesso livello di difficoltà partendo da un testo. Ogni variante deve avere 3 domande diverse ma equivalenti.`,
+  conceptMap: `${QUANTALY_SYSTEM} 
+    Modalità MAPPA: Trasforma il testo in una struttura gerarchica ad albero. Usa il formato indentato per indicare i livelli: [Nodo Principale] -> [Sotto-nodo] -> [Dettaglio].`,
+  multiLevel: `${QUANTALY_SYSTEM} 
+    Modalità LIVELLI: Spiega il concetto in 3 modi: 1) Come se avessi 10 anni (semplicissimo), 2) Per uno studente (standard), 3) Per un esperto (dettagliato).`,
+  criticalAnalysis: `${QUANTALY_SYSTEM} 
+    Modalità DEBUNKING: Analizza il testo e trova 3 punti deboli, potenziali bias dell'autore o affermazioni che richiedono ulteriori prove. Sii oggettivo e critico.`
 };
 
 export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY_SYSTEM) {

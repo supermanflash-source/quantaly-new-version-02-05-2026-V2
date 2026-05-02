@@ -10,30 +10,30 @@
     --card-foreground: 0 0% 100%;
     --popover: 245 45% 8%;
     --popover-foreground: 0 0% 100%;
-    --primary: 270 95% 65%;
+    --primary: 338 100% 59%; /* Neon Pink #FF2D78 */
     --primary-foreground: 0 0% 100%;
     --secondary: 245 30% 12%;
     --secondary-foreground: 0 0% 100%;
     --muted: 245 30% 15%;
     --muted-foreground: 245 10% 70%;
-    --accent: 190 100% 50%;
+    --accent: 175 100% 50%; /* Cyan/Green #00FF9D */
     --accent-foreground: 245 45% 4%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 270 95% 65% / 0.15;
+    --border: 338 100% 59% / 0.15;
     --input: 245 30% 15%;
-    --ring: 270 95% 65%;
-    --radius: 1rem;
+    --ring: 338 100% 59%;
+    --radius: 1.25rem;
 
-    /* Deep Space Nebula */
-    --nebula-1: rgba(139, 92, 246, 0.4);
-    --nebula-2: rgba(6, 182, 212, 0.35);
-    --nebula-3: rgba(236, 72, 153, 0.2);
-    --nebula-4: rgba(30, 64, 175, 0.25);
+    /* Deep Space Nebula Colors */
+    --nebula-1: rgba(139, 92, 246, 0.6);
+    --nebula-2: rgba(6, 182, 212, 0.5);
+    --nebula-3: rgba(255, 45, 120, 0.3);
+    --nebula-4: rgba(30, 64, 175, 0.4);
   }
 
   .theme-solarized {
-    --background: 45 30% 94%;
+    --background: 44 87% 94%;
     --foreground: 200 40% 15%;
     --card: 0 0% 100%;
     --card-foreground: 200 40% 15%;
@@ -41,21 +41,21 @@
     --popover-foreground: 200 40% 15%;
     --primary: 18 85% 50%;
     --primary-foreground: 45 30% 98%;
-    --secondary: 45 20% 88%;
+    --secondary: 44 20% 88%;
     --secondary-foreground: 200 40% 20%;
-    --muted: 45 15% 85%;
+    --muted: 44 15% 85%;
     --muted-foreground: 200 20% 45%;
     --accent: 175 65% 40%;
-    --accent-foreground: 45 30% 98%;
+    --accent-foreground: 44 87% 98%;
     --border: 18 85% 50% / 0.15;
-    --input: 45 20% 88%;
+    --input: 44 20% 88%;
     --ring: 18 85% 50%;
 
-    /* Solarized Nebula */
-    --nebula-1: rgba(251, 191, 36, 0.25);
-    --nebula-2: rgba(45, 212, 191, 0.2);
-    --nebula-3: rgba(249, 115, 22, 0.15);
-    --nebula-4: rgba(20, 184, 166, 0.2);
+    /* Solarized Nebula Colors */
+    --nebula-1: rgba(251, 191, 36, 0.4);
+    --nebula-2: rgba(45, 212, 191, 0.3);
+    --nebula-3: rgba(249, 115, 22, 0.2);
+    --nebula-4: rgba(20, 184, 166, 0.3);
   }
 }
 
@@ -79,19 +79,20 @@
     height: 200%;
     z-index: -2;
     background: 
-      radial-gradient(circle at 25% 25%, var(--nebula-1), transparent 45%),
-      radial-gradient(circle at 75% 75%, var(--nebula-2), transparent 45%),
+      radial-gradient(circle at 20% 20%, var(--nebula-1), transparent 40%),
+      radial-gradient(circle at 80% 80%, var(--nebula-2), transparent 40%),
       radial-gradient(circle at 50% 50%, var(--nebula-3), transparent 50%),
-      radial-gradient(circle at 15% 85%, var(--nebula-4), transparent 45%);
+      radial-gradient(circle at 10% 90%, var(--nebula-4), transparent 40%);
     background-color: hsl(var(--background));
-    animation: nebula-float 40s ease-in-out infinite alternate;
+    animation: nebula-float 30s linear infinite alternate;
     transition: background 0.8s ease-in-out;
   }
 }
 
 @keyframes nebula-float {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  100% { transform: translate(1%, 2%) rotate(0.5deg); }
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(2%, 3%) scale(1.05); }
+  100% { transform: translate(-1%, -2%) scale(1); }
 }
 
 @layer components {
@@ -103,14 +104,9 @@
   }
 
   .theme-solarized .glass-card {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.75);
     border-color: rgba(0, 0, 0, 0.05);
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
-  }
-
-  .glass-card:hover {
-    @apply border-primary/40;
-    transform: translateY(-2px);
   }
 
   .neon-glow {
@@ -138,10 +134,10 @@
 }
 
 @keyframes slide-up {
-  from { transform: translateY(12px); opacity: 0; }
+  from { transform: translateY(15px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
 .animate-slide-up {
-  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

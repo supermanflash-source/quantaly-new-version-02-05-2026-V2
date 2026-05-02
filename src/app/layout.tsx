@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Quantaly — AI Power-User Studio',
-  description: 'La piattaforma AI definitiva per lo studio avanzato. Evolved, futuristic, powerful.',
+  title: 'Quantaly — AI Study Studio',
+  description: 'Browser-Native AI platform for advanced students.',
 };
 
 export default function RootLayout({
