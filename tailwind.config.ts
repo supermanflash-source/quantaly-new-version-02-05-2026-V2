@@ -49,7 +49,7 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         neon: {
-          blue: '#0080FF',
+          blue: '#0052CC',
           green: '#00FF9D',
           pink: '#FF2D78',
           black: '#0A0A0A',
