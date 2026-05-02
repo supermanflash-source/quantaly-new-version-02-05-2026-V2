@@ -2,47 +2,36 @@
 /**
  * ai-router.ts
  * Gestisce il routing delle richieste AI:
- * 1. Groq API Cloud (priorità potenza, se configurato)
- * 2. WebLLM in-browser (priorità privacy, se attivato)
+ * 1. Groq API Cloud (con rotazione chiavi e strategie intelligenti)
+ * 2. WebLLM in-browser (priorità privacy)
  */
 
 import { streamWebLLM, isWebGPUSupported, getEngineInstance } from './webllm-engine';
+import { toast } from '@/hooks/use-toast';
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 export const QUANTALY_SYSTEM = `Sei Quantaly, un tutor AI per studenti italiani (13-18 anni). 
-Il tuo tono è energetico, motivante e amichevole. Non essere troppo formale.
-Usa un linguaggio moderno ma sempre educativo. Rispondi sempre in italiano in modo conciso ma completo.`;
+Il tuo tono è energetico, motivante e amichevole. Non dare mai la soluzione subito. 
+Fai domande guida brevi. Rispondi sempre in italiano in modo conciso ma completo.`;
 
 export const SYSTEM_PROMPTS = {
-  tutor: `${QUANTALY_SYSTEM} 
-    Modalità TUTOR: Non dare mai la soluzione subito. Fai domande guida brevi per stimolare il ragionamento dello studente. Celebra ogni piccolo progresso.`,
-  summarizer: `${QUANTALY_SYSTEM} 
-    Modalità RIASSUNTO: Crea una sintesi super chiara in Markdown. Usa titoli H2 e H3 e punti elenco per rendere il testo facilissimo da studiare.`,
-  math: `${QUANTALY_SYSTEM} 
-    Modalità MATH: Risolvi il problema passo dopo passo. Spiega il "perché" di ogni calcolo. Usa KaTeX per le formule (es. $$x = y^2$$).`,
-  analogies: `${QUANTALY_SYSTEM} 
-    Modalità ANALOGIE: Spiega i concetti complessi usando metafore tratte da sport, videogiochi, serie TV o musica.`,
-  flashcards: `${QUANTALY_SYSTEM} 
-    Modalità FLASHCARDS: Genera coppie di domanda/risposta basate sul testo. Formato: Domanda: [Testo] | Risposta: [Testo]. Sii conciso.`,
-  translator: `${QUANTALY_SYSTEM} 
-    Modalità TRADUTTORE: Traduci accuratamente e aggiungi una nota grammaticale "pro-tip" per imparare meglio la lingua.`,
-  quiz: `${QUANTALY_SYSTEM} 
-    Modalità QUIZ: Genera 5 domande a scelta multipla. Per ogni risposta sbagliata, spiega brevemente perché non è corretta.`,
-  simulator: `${QUANTALY_SYSTEM} 
-    Modalità SIMULATORE: Sei un professore simpatico ma esigente. Fai una domanda alla volta. Dopo la risposta, dai un feedback e passa alla successiva.`,
-  teacherMode: `${QUANTALY_SYSTEM} 
-    Modalità TEACHER: Genera due varianti di una verifica (Variante A e Variante B) con lo stesso livello di difficoltà partendo da un testo. Ogni variante deve avere 3 domande diverse ma equivalenti.`,
-  conceptMap: `${QUANTALY_SYSTEM} 
-    Modalità MAPPA: Trasforma il testo in una struttura gerarchica ad albero. Usa il formato indentato per indicare i livelli: [Nodo Principale] -> [Sotto-nodo] -> [Dettaglio].`,
-  multiLevel: `${QUANTALY_SYSTEM} 
-    Modalità LIVELLI: Spiega il concetto in 3 modi: 1) Come se avessi 10 anni (semplicissimo), 2) Per uno studente (standard), 3) Per un esperto (dettagliato).`,
-  criticalAnalysis: `${QUANTALY_SYSTEM} 
-    Modalità DEBUNKING: Analizza il testo e trova 3 punti deboli, potenziali bias dell'autore o affermazioni che richiedono ulteriori prove. Sii oggettivo e critico.`
+  tutor: `${QUANTALY_SYSTEM} Modalità TUTOR ATTIVA.`,
+  summarizer: `${QUANTALY_SYSTEM} Modalità RIASSUNTO: Usa Markdown, titoli H2/H3 e liste.`,
+  math: `${QUANTALY_SYSTEM} Modalità MATH: Passo dopo passo con KaTeX (es. $$x^2$$).`,
+  analogies: `${QUANTALY_SYSTEM} Modalità ANALOGIE: Usa metafore da sport, gaming o musica.`,
+  flashcards: `${QUANTALY_SYSTEM} Modalità FLASHCARDS: Domanda: [Testo] | Risposta: [Testo].`,
+  translator: `${QUANTALY_SYSTEM} Modalità TRADUTTORE: Aggiungi note grammaticali "pro-tip".`,
+  quiz: `${QUANTALY_SYSTEM} Modalità QUIZ: 5 domande MC, spiega perché le sbagliate sono errate.`,
+  simulator: `${QUANTALY_SYSTEM} Modalità SIMULATORE: Sei un prof simpatico. Una domanda alla volta.`,
+  teacherMode: `${QUANTALY_SYSTEM} Modalità TEACHER: Genera Varianti A e B equivalenti.`,
+  conceptMap: `${QUANTALY_SYSTEM} Modalità MAPPA: Struttura gerarchica indentata ad albero.`,
+  multiLevel: `${QUANTALY_SYSTEM} Modalità LIVELLI: Spiega a 10 anni, studente ed esperto.`,
+  criticalAnalysis: `${QUANTALY_SYSTEM} Modalità DEBUNKING: Trova bias e punti deboli nel testo.`,
 };
 
-// Indice per la rotazione delle chiavi
-let keyRotationIndex = 0;
+// Stato interno per la rotazione delle chiavi
+let currentKeyIndex = 0;
 
 export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY_SYSTEM) {
   const settingsStr = typeof window !== 'undefined' ? localStorage.getItem('quantaly-settings') : null;
@@ -51,40 +40,65 @@ export async function* streamAI(messages: any[], systemPrompt: string = QUANTALY
   const useCloud = settings.aiMode === 'cloud';
   const apiKeys = Array.isArray(settings.apiKeys) ? settings.apiKeys : [];
   const model = settings.selectedModel || 'llama-3.3-70b-versatile';
+  const rotationStrategy = settings.rotationStrategy || 'round-robin'; // 'round-robin' | 'failover'
+  const showNotifications = settings.showKeyNotifications !== false;
 
   const fullMessages = [
     { role: 'system', content: systemPrompt },
     ...messages
   ];
 
-  // TIER 1: CLOUD GROQ (Se selezionato E ci sono chiavi)
+  // TIER 1: CLOUD GROQ
   if (useCloud && apiKeys.length > 0) {
-    try {
-      // Rotazione intelligente della chiave
-      const key = apiKeys[keyRotationIndex % apiKeys.length];
-      keyRotationIndex++;
+    let attempts = 0;
+    const maxAttempts = rotationStrategy === 'failover' ? apiKeys.length : 1;
+
+    while (attempts < maxAttempts) {
+      // Strategia Round Robin: cambia ad ogni richiesta
+      if (rotationStrategy === 'round-robin') {
+        currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
+      }
+
+      const key = apiKeys[currentKeyIndex % apiKeys.length];
       
-      console.log(`[AIRouter] Tentativo Cloud Groq con modello: ${model}`);
-      yield* streamGroq(fullMessages, key, model);
-      return;
-    } catch (err: any) {
-      console.warn('[AIRouter] Groq fallito, provo fallback locale:', err.message);
+      try {
+        if (showNotifications && apiKeys.length > 1) {
+          console.log(`[AIRouter] Utilizzo chiave #${(currentKeyIndex % apiKeys.length) + 1}`);
+        }
+        
+        yield* streamGroq(fullMessages, key, model);
+        return; // Successo
+
+      } catch (err: any) {
+        attempts++;
+        // Se è un errore di Rate Limit (429) e abbiamo altre chiavi, facciamo failover
+        if (err.message.includes('429') && apiKeys.length > 1 && attempts < apiKeys.length) {
+          currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
+          if (showNotifications) {
+            toast({
+              title: "Switch Chiave API",
+              description: `Limite raggiunto. Passaggio alla chiave #${(currentKeyIndex % apiKeys.length) + 1}...`,
+            });
+          }
+          continue; // Riprova con la prossima chiave
+        }
+        throw err; // Altrimenti lancia l'errore
+      }
     }
   }
 
-  // TIER 2: WEBLLM (Browser GPU)
+  // TIER 2: WEBLLM (Fallback se Cloud non disponibile o fallito)
   const engine = getEngineInstance();
   if (isWebGPUSupported() && engine) {
     try {
-      console.log(`[AIRouter] Inferenza Locale attiva`);
       yield* streamWebLLM(fullMessages);
       return;
     } catch (err: any) {
-      console.warn('[AIRouter] WebLLM fallito:', err.message);
+      console.warn('[AIRouter] Fallback locale fallito:', err.message);
     }
   }
 
-  throw new Error('Nessun motore AI configurato. Vai nelle Impostazioni e attiva l\'AI Locale o inserisci una chiave Groq.');
+  throw new Error('Nessun motore AI configurato correttamente.');
 }
 
 async function* streamGroq(messages: any[], apiKey: string, model: string) {
@@ -105,7 +119,9 @@ async function* streamGroq(messages: any[], apiKey: string, model: string) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(`Errore Groq: ${errorData.error?.message || response.status}`);
+    const msg = errorData.error?.message || `Errore ${response.status}`;
+    // Includiamo lo status code per permettere al router di fare failover su 429
+    throw new Error(`${response.status}: ${msg}`);
   }
 
   const reader = response.body?.getReader();
