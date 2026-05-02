@@ -17,7 +17,7 @@ import {
   User as UserIcon,
   ChevronDown,
   Sparkles,
-  Command
+  LayoutGrid
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -35,9 +35,9 @@ const navItems = [
   { icon: Zap, label: 'Simulatore', href: '/simulator' },
   { icon: FileText, label: 'Riassunti', href: '/summarizer' },
   { icon: BrainCircuit, label: 'Flashcard', href: '/flashcards' },
-  { icon: Calculator, label: 'Math Core', href: '/math' },
-  { icon: Languages, label: 'Linguistica', href: '/translator' },
-  { icon: Users, label: 'Training Quiz', href: '/quiz' },
+  { icon: Calculator, label: 'Matematica', href: '/math' },
+  { icon: Languages, label: 'Traduttore', href: '/translator' },
+  { icon: Users, label: 'Quiz', href: '/quiz' },
 ];
 
 export function Sidebar() {
@@ -45,17 +45,17 @@ export function Sidebar() {
 
   return (
     <aside className="w-64 h-screen fixed left-0 top-0 border-r border-white/5 bg-black/40 backdrop-blur-3xl flex flex-col z-50">
-      <div className="p-10">
-        <Link href="/" className="flex items-center gap-4 group">
-          <div className="w-12 h-12 rounded-2xl bg-primary neon-glow flex items-center justify-center transition-all group-hover:rotate-12 group-hover:scale-110">
-            <Zap className="text-white w-7 h-7" fill="white" />
+      <div className="p-8">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="w-10 h-10 rounded-xl bg-primary neon-glow flex items-center justify-center transition-all group-hover:scale-105">
+            <Zap className="text-white w-6 h-6" fill="white" />
           </div>
-          <span className="text-2xl font-black tracking-tighter neon-text">QUANTALY</span>
+          <span className="text-xl font-black tracking-tighter neon-text">QUANTALY</span>
         </Link>
       </div>
 
-      <nav className="flex-1 px-6 space-y-3 overflow-y-auto scrollbar-custom">
-        <div className="px-4 py-2 text-[10px] font-black text-white/10 uppercase tracking-[0.4em]">Neural Pathways</div>
+      <nav className="flex-1 px-4 space-y-2 overflow-y-auto scrollbar-custom">
+        <div className="px-4 py-2 text-[8px] font-bold text-white/10 uppercase tracking-[0.3em]">Strumenti</div>
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -63,16 +63,16 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-500 group relative",
+                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative",
                 isActive 
-                  ? "bg-primary/15 text-primary border border-primary/20 neon-glow" 
+                  ? "bg-primary/10 text-primary border border-primary/20" 
                   : "text-white/30 hover:text-white hover:bg-white/5"
               )}
             >
-              <item.icon className={cn("w-5 h-5 transition-all", isActive ? "scale-110 text-primary" : "opacity-50 group-hover:opacity-100")} />
-              <span className="font-black text-sm tracking-tight uppercase">{item.label}</span>
+              <item.icon className={cn("w-4 h-4 transition-all", isActive ? "scale-110" : "opacity-50 group-hover:opacity-100")} />
+              <span className="font-bold text-xs tracking-tight uppercase">{item.label}</span>
               {isActive && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-8 w-1 bg-primary rounded-r-full shadow-[0_0_15px_rgba(139,92,246,1)]" />
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 bg-primary rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.8)]" />
               )}
             </Link>
           );
@@ -81,11 +81,11 @@ export function Sidebar() {
 
       <div className="p-6">
         <Link href="/settings" className={cn(
-          "flex items-center gap-4 px-6 py-5 rounded-2xl transition-all font-black text-sm uppercase tracking-widest",
-          pathname === '/settings' ? "bg-white/10 text-white neon-glow" : "text-white/20 hover:text-white hover:bg-white/5"
+          "flex items-center gap-3 px-5 py-4 rounded-xl transition-all font-bold text-xs uppercase tracking-widest",
+          pathname === '/settings' ? "bg-white/10 text-white" : "text-white/20 hover:text-white hover:bg-white/5"
         )}>
-          <Settings className="w-5 h-5" />
-          <span>Config</span>
+          <Settings className="w-4 h-4" />
+          <span>Impostazioni</span>
         </Link>
       </div>
     </aside>
@@ -95,55 +95,55 @@ export function Sidebar() {
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Neural Hub';
+  const pageTitle = navItems.find(item => item.href === pathname)?.label || 'Hub';
 
   return (
-    <header className="h-24 fixed top-0 right-0 left-64 bg-black/20 backdrop-blur-3xl border-b border-white/5 flex items-center justify-between px-12 z-40">
-      <div className="flex items-center gap-6">
-        <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
-          <Command className="w-5 h-5 text-white/40" />
+    <header className="h-20 fixed top-0 right-0 left-64 bg-black/20 backdrop-blur-3xl border-b border-white/5 flex items-center justify-between px-10 z-40">
+      <div className="flex items-center gap-5">
+        <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+          <LayoutGrid className="w-4 h-4 text-white/30" />
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">System / Online</span>
-          <h2 className="text-2xl font-black tracking-tighter uppercase">{pageTitle}</h2>
+          <span className="text-[8px] font-bold text-primary uppercase tracking-[0.4em]">Sezione</span>
+          <h2 className="text-xl font-black tracking-tight uppercase">{pageTitle}</h2>
         </div>
       </div>
       
-      <div className="flex items-center gap-8">
-        <div className="hidden lg:flex items-center gap-3 px-6 py-2.5 rounded-2xl bg-primary/10 border border-primary/20">
-          <Sparkles className="w-4 h-4 text-primary animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Nebula Engine Active</span>
+      <div className="flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/5 border border-primary/10">
+          <Sparkles className="w-3 h-3 text-primary animate-pulse" />
+          <span className="text-[8px] font-bold uppercase tracking-widest text-primary">Tutor Online</span>
         </div>
 
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-4 hover:bg-white/5 p-2 pr-6 rounded-3xl transition-all outline-none border border-transparent hover:border-white/10 group">
-            <div className="w-12 h-12 rounded-2xl border-2 border-primary/30 p-0.5 overflow-hidden shadow-2xl transition-transform group-hover:scale-105">
-              <img src="https://picsum.photos/seed/quantaly-user/200/200" className="w-full h-full rounded-xl object-cover" alt="User" />
+          <DropdownMenuTrigger className="flex items-center gap-3 hover:bg-white/5 p-1.5 pr-4 rounded-2xl transition-all outline-none border border-transparent hover:border-white/10 group">
+            <div className="w-10 h-10 rounded-xl border-2 border-primary/30 p-0.5 overflow-hidden shadow-xl">
+              <img src="https://picsum.photos/seed/quantaly-user/200/200" className="w-full h-full rounded-lg object-cover" alt="User" />
             </div>
             <div className="flex flex-col items-start">
-              <span className="text-sm font-black text-white uppercase tracking-tight">Marco</span>
-              <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">Super User</span>
+              <span className="text-xs font-bold text-white uppercase tracking-tight">Marco</span>
+              <span className="text-[8px] font-bold text-primary uppercase tracking-widest">Studente</span>
             </div>
-            <ChevronDown className="w-4 h-4 text-white/20 transition-transform group-data-[state=open]:rotate-180" />
+            <ChevronDown className="w-3 h-3 text-white/20 transition-transform group-data-[state=open]:rotate-180" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-72 glass-card border-white/10 mt-6 p-4 animate-in fade-in zoom-in-95 duration-300">
-            <DropdownMenuLabel className="px-4 py-4 flex flex-col gap-1">
-              <span className="text-lg font-black tracking-tighter">MARCO STUDENT</span>
-              <span className="text-[10px] text-white/30 font-mono tracking-widest uppercase">marco@quantaly.neural</span>
+          <DropdownMenuContent align="end" className="w-64 glass-card border-white/10 mt-4 p-3">
+            <DropdownMenuLabel className="px-3 py-3 flex flex-col gap-1">
+              <span className="text-sm font-black">MARCO</span>
+              <span className="text-[9px] text-white/30 font-mono tracking-widest uppercase">marco@scuola.it</span>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-white/5 my-3" />
-            <DropdownMenuItem className="rounded-2xl py-4 px-5 cursor-pointer focus:bg-primary/20 gap-4 group" onClick={() => router.push('/settings')}>
-              <UserIcon className="w-5 h-5 text-white/40 group-hover:text-primary transition-colors" />
-              <span className="font-black text-xs uppercase tracking-widest">Neural Profile</span>
+            <DropdownMenuSeparator className="bg-white/5 my-2" />
+            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-primary/20 gap-3 group" onClick={() => router.push('/settings')}>
+              <UserIcon className="w-4 h-4 text-white/40 group-hover:text-primary transition-colors" />
+              <span className="font-bold text-[10px] uppercase tracking-widest">Profilo</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="rounded-2xl py-4 px-5 cursor-pointer focus:bg-primary/20 gap-4 group" onClick={() => router.push('/settings')}>
-              <Settings className="w-5 h-5 text-white/40 group-hover:text-primary transition-colors" />
-              <span className="font-black text-xs uppercase tracking-widest">AI Parameters</span>
+            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-primary/20 gap-3 group" onClick={() => router.push('/settings')}>
+              <Settings className="w-4 h-4 text-white/40 group-hover:text-primary transition-colors" />
+              <span className="font-bold text-[10px] uppercase tracking-widest">Preferenze AI</span>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-white/5 my-3" />
-            <DropdownMenuItem className="rounded-2xl py-4 px-5 cursor-pointer focus:bg-destructive/20 text-destructive gap-4 group" onClick={() => router.push('/login')}>
-              <LogOut className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-              <span className="font-black text-xs uppercase tracking-widest">Terminate Session</span>
+            <DropdownMenuSeparator className="bg-white/5 my-2" />
+            <DropdownMenuItem className="rounded-xl py-3 px-4 cursor-pointer focus:bg-destructive/20 text-destructive gap-3 group" onClick={() => router.push('/login')}>
+              <LogOut className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <span className="font-bold text-[10px] uppercase tracking-widest">Esci</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

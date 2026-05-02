@@ -1,8 +1,7 @@
-
 /**
  * webllm-engine.ts
  * Motore di inferenza AI completamente in-browser usando WebGPU.
- * Nessuna chiamata a server durante l'inferenza.
+ * Supporta modelli MLC/WebLLM da Hugging Face.
  */
 
 import * as webllm from "@mlc-ai/web-llm";
@@ -18,31 +17,31 @@ export interface ModelConfig {
 export const MODEL_CONFIGS: Record<string, ModelConfig> = {
   ultrafast: {
     id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
-    label: "Ultra Veloce (360M)",
-    sizeMB: 200,
+    label: "Super Leggero (SmolLM2)",
+    sizeMB: 380,
     minVRAM_GB: 0,
-    description: "Per tutti i dispositivi, risposta immediata"
+    description: "Ideale per tablet e PC datati. Risposte istantanee."
   },
   fast: {
     id: "Llama-3.2-1B-Instruct-q4f32_1-MLC",
-    label: "Veloce (1B)",
-    sizeMB: 700,
+    label: "Equilibrato (Llama 3.2 1B)",
+    sizeMB: 880,
     minVRAM_GB: 2,
-    description: "Buona qualità, per laptop normali"
+    description: "Ottimo per la maggior parte dei laptop. Buona intelligenza."
   },
   balanced: {
     id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
-    label: "Bilanciato (3B)",
-    sizeMB: 1800,
+    label: "Intelligente (Llama 3.2 3B)",
+    sizeMB: 1900,
     minVRAM_GB: 4,
-    description: "Ottima qualità, per PC con GPU media"
+    description: "Richiede una buona scheda video. Molto preciso nelle spiegazioni."
   },
   quality: {
-    id: "Llama-3.1-8B-Instruct-q4f32_1-MLC",
-    label: "Alta Qualità (8B)",
-    sizeMB: 4700,
+    id: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+    label: "Genio (Qwen 2.5 7B)",
+    sizeMB: 4500,
     minVRAM_GB: 6,
-    description: "Qualità massima, per PC con GPU moderna"
+    description: "Il massimo della potenza. Per PC gaming o workstation moderne."
   }
 };
 
@@ -85,10 +84,11 @@ export async function initWebLLM(
 
   engineInstance = await webllm.CreateMLCEngine(modelId, {
     initProgressCallback: (report) => {
+      const config = Object.values(MODEL_CONFIGS).find(m => m.id === modelId);
       onProgress({
         progress: report.progress,
         text: report.text,
-        loadedMB: Math.round(report.progress * (Object.values(MODEL_CONFIGS).find(m => m.id === modelId)?.sizeMB || 1000))
+        loadedMB: Math.round(report.progress * (config?.sizeMB || 1000))
       });
     }
   });
@@ -99,14 +99,14 @@ export async function initWebLLM(
 
 export async function* streamWebLLM(messages: any[], opts: any = {}) {
   if (!engineInstance) {
-    throw new Error("Engine non inizializzato.");
+    throw new Error("AI non inizializzata. Scegli un modello per iniziare.");
   }
 
   const completion = await engineInstance.chat.completions.create({
     messages,
     stream: true,
     temperature: opts.temperature ?? 0.7,
-    max_tokens: opts.maxTokens ?? 800,
+    max_tokens: opts.maxTokens ?? 1024,
   });
 
   for await (const chunk of completion) {

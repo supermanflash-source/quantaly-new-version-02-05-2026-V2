@@ -23,39 +23,39 @@
     --border: 270 95% 65% / 0.15;
     --input: 245 30% 15%;
     --ring: 270 95% 65%;
-    --radius: 1.5rem;
+    --radius: 1rem;
 
-    /* Nebula Colors Deep Space */
-    --nebula-1: rgba(139, 92, 246, 0.45);
-    --nebula-2: rgba(6, 182, 212, 0.4);
-    --nebula-3: rgba(236, 72, 153, 0.25);
-    --nebula-4: rgba(30, 64, 175, 0.3);
+    /* Nebula Colors - Vibrant & Smooth */
+    --nebula-1: rgba(139, 92, 246, 0.4);
+    --nebula-2: rgba(6, 182, 212, 0.35);
+    --nebula-3: rgba(236, 72, 153, 0.2);
+    --nebula-4: rgba(30, 64, 175, 0.25);
   }
 
   .theme-solarized {
-    --background: 45 30% 92%;
+    --background: 45 30% 94%;
     --foreground: 200 40% 15%;
-    --card: 45 30% 88%;
+    --card: 0 0% 100%;
     --card-foreground: 200 40% 15%;
-    --popover: 45 30% 90%;
+    --popover: 0 0% 100%;
     --popover-foreground: 200 40% 15%;
     --primary: 18 85% 50%;
     --primary-foreground: 45 30% 98%;
-    --secondary: 45 20% 82%;
+    --secondary: 45 20% 88%;
     --secondary-foreground: 200 40% 20%;
-    --muted: 45 15% 78%;
+    --muted: 45 15% 85%;
     --muted-foreground: 200 20% 45%;
     --accent: 175 65% 40%;
     --accent-foreground: 45 30% 98%;
-    --border: 18 85% 50% / 0.25;
-    --input: 45 20% 82%;
+    --border: 18 85% 50% / 0.15;
+    --input: 45 20% 88%;
     --ring: 18 85% 50%;
 
-    /* Nebula Colors Solarized */
-    --nebula-1: rgba(251, 191, 36, 0.3);
-    --nebula-2: rgba(45, 212, 191, 0.2);
-    --nebula-3: rgba(249, 115, 22, 0.15);
-    --nebula-4: rgba(20, 184, 166, 0.2);
+    /* Solarized Nebula - Warm & Educational */
+    --nebula-1: rgba(251, 191, 36, 0.2);
+    --nebula-2: rgba(45, 212, 191, 0.15);
+    --nebula-3: rgba(249, 115, 22, 0.1);
+    --nebula-4: rgba(20, 184, 166, 0.15);
   }
 }
 
@@ -70,7 +70,6 @@
     overflow-x: hidden;
   }
 
-  /* Nebulosa WOW - Dinamica, Luminosa e Reattiva al Tema */
   body::before {
     content: "";
     position: fixed;
@@ -80,49 +79,46 @@
     height: 200%;
     z-index: -2;
     background: 
-      radial-gradient(circle at 20% 30%, var(--nebula-1), transparent 40%),
-      radial-gradient(circle at 80% 70%, var(--nebula-2), transparent 40%),
+      radial-gradient(circle at 25% 25%, var(--nebula-1), transparent 45%),
+      radial-gradient(circle at 75% 75%, var(--nebula-2), transparent 45%),
       radial-gradient(circle at 50% 50%, var(--nebula-3), transparent 50%),
-      radial-gradient(circle at 10% 90%, var(--nebula-4), transparent 40%);
+      radial-gradient(circle at 15% 85%, var(--nebula-4), transparent 45%);
     background-color: hsl(var(--background));
-    animation: nebula-float 30s ease-in-out infinite alternate;
-    transition: background 0.8s ease-in-out;
+    animation: nebula-float 40s ease-in-out infinite alternate;
+    transition: background 1s ease-in-out;
   }
 }
 
 @keyframes nebula-float {
-  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate(2%, 5%) scale(1.05) rotate(1deg); }
-  100% { transform: translate(-2%, -2%) scale(0.98) rotate(-1deg); }
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(1%, 2%) rotate(0.5deg); }
 }
 
 @layer components {
   .glass-card {
-    @apply backdrop-blur-3xl border rounded-[var(--radius)] transition-all duration-500;
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    @apply backdrop-blur-2xl border rounded-[var(--radius)] transition-all duration-300;
+    background: rgba(255, 255, 255, 0.025);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.05);
   }
 
   .theme-solarized .glass-card {
-    background: rgba(0, 0, 0, 0.04);
+    background: rgba(255, 255, 255, 0.8);
     border-color: rgba(0, 0, 0, 0.05);
-    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
   }
 
   .glass-card:hover {
-    @apply border-primary/40;
-    transform: translateY(-5px);
-    box-shadow: 0 30px 60px -15px rgba(var(--primary), 0.3);
+    @apply border-primary/30;
+    transform: translateY(-2px);
   }
 
   .neon-glow {
-    box-shadow: 0 0 40px -5px hsl(var(--primary) / 0.6);
+    box-shadow: 0 0 30px -5px hsl(var(--primary) / 0.4);
   }
 
   .neon-text {
-    @apply text-foreground;
-    text-shadow: 0 0 20px hsl(var(--primary) / 0.8), 0 0 40px hsl(var(--primary) / 0.4);
+    text-shadow: 0 0 15px hsl(var(--primary) / 0.5);
   }
 
   .theme-solarized .neon-text {
@@ -131,22 +127,21 @@
   }
 }
 
-@keyframes slide-up {
-  from { transform: translateY(30px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Custom Scrollbar */
 .scrollbar-custom::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 .scrollbar-custom::-webkit-scrollbar-track {
   background: transparent;
 }
 .scrollbar-custom::-webkit-scrollbar-thumb {
-  @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-colors;
+  @apply bg-primary/10 rounded-full hover:bg-primary/30 transition-colors;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(15px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

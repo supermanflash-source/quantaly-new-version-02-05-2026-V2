@@ -1,6 +1,5 @@
-
 /**
- * useAI.ts — Hook React principale per l'AI di Quantaly (WebLLM + Browser GPU)
+ * useAI.ts — Hook principale per gestire l'AI locale nel browser.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -41,21 +40,21 @@ export function useAI() {
         modelConfig = MODEL_CONFIGS[modelKey];
       } else {
         modelConfig = await detectOptimalModel();
-        if (!modelConfig) throw new Error('WebGPU non disponibile');
+        if (!modelConfig) throw new Error('WebGPU non supportato da questo browser.');
       }
 
       setSelectedModel(modelConfig);
       setLocalModelStatus('downloading');
-      setDownloadText(`Preparazione ${modelConfig.label}...`);
+      setDownloadText(`Scarico il cervello dell'AI...`);
 
       await initWebLLM(modelConfig.id, ({ progress, text }) => {
         setDownloadProgress(Math.round(progress * 100));
-        setDownloadText(text || `Caricamento ${modelConfig.label}...`);
+        setDownloadText(text || `Caricamento in corso...`);
       });
 
       setLocalModelStatus('ready');
       setDownloadProgress(100);
-      setDownloadText('Modello pronto!');
+      setDownloadText('Pronto ad aiutarti!');
 
     } catch (err: any) {
       setLocalModelStatus('error');
