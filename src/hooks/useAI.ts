@@ -1,5 +1,6 @@
 /**
- * useAI.ts — Hook principale per gestire l'AI locale nel browser.
+ * useAI.ts — Hook globale per gestire l'AI locale nel browser.
+ * Utilizza uno stato condiviso esterno per evitare desincronizzazioni tra componenti.
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -13,25 +14,56 @@ import {
 } from '@/lib/webllm-engine';
 import { streamAI, QUANTALY_SYSTEM } from '@/lib/ai-router';
 
+// Stato globale persistente fuori dal ciclo di vita del componente
+let globalStatus: 'idle' | 'detecting' | 'downloading' | 'ready' | 'error' = 'idle';
+let globalSelectedModel: ModelConfig | null = null;
+let globalDownloadProgress = 0;
+let globalDownloadText = '';
+const listeners = new Set<(s: any) => void>();
+
+const notify = () => {
+  listeners.forEach(l => l({
+    status: globalStatus,
+    model: globalSelectedModel,
+    progress: globalDownloadProgress,
+    text: globalDownloadText
+  }));
+};
+
 export function useAI() {
-  const [localModelStatus, setLocalModelStatus] = useState<'idle' | 'detecting' | 'downloading' | 'ready' | 'error'>('idle');
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [downloadText, setDownloadText] = useState('');
-  const [selectedModel, setSelectedModel] = useState<ModelConfig | null>(null);
-  const [webGPUSupported, setWebGPUSupported] = useState<boolean | null>(null);
+  const [state, setState] = useState({
+    status: globalStatus,
+    model: globalSelectedModel,
+    progress: globalDownloadProgress,
+    text: globalDownloadText
+  });
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [webGPUSupported, setWebGPUSupported] = useState<boolean | null>(null);
   const abortRef = useRef(false);
 
   useEffect(() => {
+    const handler = (newState: any) => setState(newState);
+    listeners.add(handler);
+    
     setWebGPUSupported(isWebGPUSupported());
+    
+    // Sincronizzazione iniziale se l'engine esiste già
     const engine = getEngineInstance();
-    if (engine) setLocalModelStatus('ready');
+    if (engine && globalStatus === 'idle') {
+      globalStatus = 'ready';
+      notify();
+    }
+
+    return () => {
+      listeners.delete(handler);
+    };
   }, []);
 
   const activateLocalModel = useCallback(async (modelKey: string | null = null) => {
-    setLocalModelStatus('detecting');
+    globalStatus = 'detecting';
+    notify();
     setError(null);
 
     try {
@@ -40,25 +72,29 @@ export function useAI() {
         modelConfig = MODEL_CONFIGS[modelKey];
       } else {
         modelConfig = await detectOptimalModel();
-        if (!modelConfig) throw new Error('WebGPU non supportato da questo browser.');
+        if (!modelConfig) throw new Error('WebGPU non supportato.');
       }
 
-      setSelectedModel(modelConfig);
-      setLocalModelStatus('downloading');
-      setDownloadText(`Scarico il cervello dell'AI...`);
+      globalSelectedModel = modelConfig;
+      globalStatus = 'downloading';
+      globalDownloadText = `Inizializzazione ${modelConfig.label}...`;
+      notify();
 
       await initWebLLM(modelConfig.id, ({ progress, text }) => {
-        setDownloadProgress(Math.round(progress * 100));
-        setDownloadText(text || `Caricamento in corso...`);
+        globalDownloadProgress = Math.round(progress * 100);
+        globalDownloadText = text || `Scaricamento in corso...`;
+        notify();
       });
 
-      setLocalModelStatus('ready');
-      setDownloadProgress(100);
-      setDownloadText('Pronto ad aiutarti!');
+      globalStatus = 'ready';
+      globalDownloadProgress = 100;
+      globalDownloadText = 'AI Pronta!';
+      notify();
 
     } catch (err: any) {
-      setLocalModelStatus('error');
+      globalStatus = 'error';
       setError(err.message);
+      notify();
     }
   }, []);
 
@@ -107,23 +143,17 @@ export function useAI() {
     }
   }, []);
 
-  const abort = useCallback(() => {
-    abortRef.current = true;
-    setIsGenerating(false);
-  }, []);
-
   return {
-    localModelStatus,
-    downloadProgress,
-    downloadText,
-    selectedModel,
+    localModelStatus: state.status,
+    downloadProgress: state.progress,
+    downloadText: state.text,
+    selectedModel: state.model,
     webGPUSupported,
     isGenerating,
     error,
     activateLocalModel,
     stream,
     generate,
-    abort,
     models: MODEL_CONFIGS,
   };
 }

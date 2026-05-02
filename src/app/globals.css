@@ -25,17 +25,16 @@
     --ring: 338 100% 59%;
     --radius: 1.25rem;
 
-    /* Deep Space Nebula Colors */
-    --nebula-1: rgba(139, 92, 246, 0.6);
-    --nebula-2: rgba(6, 182, 212, 0.5);
-    --nebula-3: rgba(255, 45, 120, 0.3);
-    --nebula-4: rgba(30, 64, 175, 0.4);
+    --nebula-1: rgba(139, 92, 246, 0.4);
+    --nebula-2: rgba(6, 182, 212, 0.3);
+    --nebula-3: rgba(255, 45, 120, 0.2);
+    --nebula-4: rgba(30, 64, 175, 0.2);
   }
 
   .theme-solarized {
     --background: 44 87% 94%;
     --foreground: 200 40% 15%;
-    --card: 0 0% 100%;
+    --card: 0 0% 100% / 0.8;
     --card-foreground: 200 40% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 200 40% 15%;
@@ -47,15 +46,14 @@
     --muted-foreground: 200 20% 45%;
     --accent: 175 65% 40%;
     --accent-foreground: 44 87% 98%;
-    --border: 18 85% 50% / 0.15;
+    --border: 18 85% 50% / 0.2;
     --input: 44 20% 88%;
     --ring: 18 85% 50%;
 
-    /* Solarized Nebula Colors */
-    --nebula-1: rgba(251, 191, 36, 0.4);
-    --nebula-2: rgba(45, 212, 191, 0.3);
-    --nebula-3: rgba(249, 115, 22, 0.2);
-    --nebula-4: rgba(20, 184, 166, 0.3);
+    --nebula-1: rgba(251, 191, 36, 0.2);
+    --nebula-2: rgba(45, 212, 191, 0.15);
+    --nebula-3: rgba(249, 115, 22, 0.1);
+    --nebula-4: rgba(20, 184, 166, 0.15);
   }
 }
 
@@ -73,58 +71,51 @@
   body::before {
     content: "";
     position: fixed;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
+    inset: -50%;
     z-index: -2;
     background: 
-      radial-gradient(circle at 20% 20%, var(--nebula-1), transparent 40%),
-      radial-gradient(circle at 80% 80%, var(--nebula-2), transparent 40%),
-      radial-gradient(circle at 50% 50%, var(--nebula-3), transparent 50%),
-      radial-gradient(circle at 10% 90%, var(--nebula-4), transparent 40%);
+      radial-gradient(circle at 20% 30%, var(--nebula-1), transparent 50%),
+      radial-gradient(circle at 80% 70%, var(--nebula-2), transparent 50%),
+      radial-gradient(circle at 50% 50%, var(--nebula-3), transparent 60%),
+      radial-gradient(circle at 10% 90%, var(--nebula-4), transparent 50%);
     background-color: hsl(var(--background));
-    animation: nebula-float 30s linear infinite alternate;
+    animation: nebula-float 40s linear infinite alternate;
     transition: background 0.8s ease-in-out;
+    filter: blur(80px);
   }
 }
 
 @keyframes nebula-float {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(2%, 3%) scale(1.05); }
-  100% { transform: translate(-1%, -2%) scale(1); }
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(3%, 5%) rotate(2deg) scale(1.1); }
+  100% { transform: translate(-2%, -3%) rotate(-1deg) scale(1); }
 }
 
 @layer components {
   .glass-card {
-    @apply backdrop-blur-3xl border rounded-[var(--radius)] transition-all duration-300;
+    @apply backdrop-blur-2xl border rounded-[var(--radius)] transition-all duration-300;
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 10px 40px -5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.05);
   }
 
   .theme-solarized .glass-card {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.9);
     border-color: rgba(0, 0, 0, 0.05);
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.1);
   }
 
   .neon-glow {
-    box-shadow: 0 0 35px -5px hsl(var(--primary) / 0.5);
+    box-shadow: 0 0 40px -10px hsl(var(--primary) / 0.6);
   }
 
   .neon-text {
-    text-shadow: 0 0 15px hsl(var(--primary) / 0.6);
-  }
-
-  .theme-solarized .neon-text {
-    text-shadow: none;
-    @apply text-primary font-black;
+    text-shadow: 0 0 20px hsl(var(--primary) / 0.5);
   }
 }
 
 .scrollbar-custom::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 .scrollbar-custom::-webkit-scrollbar-track {
   background: transparent;
@@ -134,10 +125,10 @@
 }
 
 @keyframes slide-up {
-  from { transform: translateY(15px); opacity: 0; }
+  from { transform: translateY(20px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
 .animate-slide-up {
-  animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
