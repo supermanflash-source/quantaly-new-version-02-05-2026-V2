@@ -13,33 +13,33 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="it" className="dark">
+    <html lang="it">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-        {/* Anti-flash critical script for settings persistence */}
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {
             try {
               const settingsStr = localStorage.getItem('quantaly-settings');
+              const html = document.documentElement;
               if (settingsStr) {
                 const settings = JSON.parse(settingsStr);
-                const html = document.documentElement;
                 
+                // Text Size
                 if (settings.textSize) {
                   html.style.fontSize = settings.textSize + 'px';
                 }
                 
+                // Theme
+                html.classList.remove('dark', 'theme-solarized');
                 if (settings.theme === 'solarized') {
                   html.classList.add('theme-solarized');
-                  html.classList.remove('dark');
                 } else {
                   html.classList.add('dark');
-                  html.classList.remove('theme-solarized');
                 }
               } else {
-                document.documentElement.classList.add('dark');
+                html.classList.add('dark');
               }
             } catch (e) {
               console.error('Bootstrap error:', e);
