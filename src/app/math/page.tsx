@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -36,13 +35,13 @@ export default function MathSolverPage() {
       <Sidebar />
       <Navbar />
       
-      <main className="pl-64 pt-16 min-h-screen">
-        <div className="p-8 max-w-4xl mx-auto space-y-10">
+      <main className="lg:pl-64 pt-20 min-h-screen">
+        <div className="p-4 lg:p-8 max-w-4xl mx-auto space-y-10">
           <header className="animate-slide-up">
-            <h1 className="text-3xl font-black tracking-tight mb-2">
-              Math <span className="text-primary neon-text">Assistant</span>
+            <h1 className="text-2xl lg:text-3xl font-black tracking-tight mb-2 uppercase">
+              Math <span className="text-primary neon-text italic">Assistant</span>
             </h1>
-            <p className="text-white/50 text-sm">Inserisci un problema di matematica o fisica e ricevi la soluzione guidata.</p>
+            <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest">Inserisci un problema di matematica o fisica e ricevi la soluzione guidata.</p>
           </header>
 
           <div className="space-y-6 animate-slide-up">
@@ -52,14 +51,14 @@ export default function MathSolverPage() {
                 value={problem}
                 onChange={(e) => setProblem(e.target.value)}
                 placeholder="Esempio: Calcola l'ipotenusa di un triangolo rettangolo con cateti di 3cm e 4cm..."
-                className="w-full h-32 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-sm"
+                className="w-full h-32 lg:h-48 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-xs lg:text-sm"
               />
               
               <div className="flex justify-end">
                 <button 
                   onClick={handleSolve}
                   disabled={isGenerating || !problem.trim()}
-                  className="flex items-center gap-2 px-8 py-3 bg-primary text-white font-bold rounded-xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 text-xs"
+                  className="w-full lg:w-auto flex items-center justify-center gap-2 px-8 py-3 bg-primary text-white font-bold rounded-xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 text-xs uppercase"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calculator className="w-4 h-4" />}
                   Risolvi Ora
@@ -68,12 +67,12 @@ export default function MathSolverPage() {
             </div>
 
             {solution && (
-              <div className="glass-card p-8 animate-slide-up border-primary/20">
+              <div className="glass-card p-6 lg:p-8 animate-slide-up border-primary/20">
                 <div className="flex items-center gap-2 mb-6 text-primary">
                   <Info className="w-5 h-5" />
                   <span className="text-[10px] font-bold uppercase tracking-widest">Spiegazione Dettagliata</span>
                 </div>
-                <div className="text-white/90 leading-relaxed text-sm whitespace-pre-wrap font-sans">
+                <div className="text-white/90 leading-relaxed text-xs lg:text-sm whitespace-pre-wrap font-sans">
                   {solution}
                 </div>
               </div>

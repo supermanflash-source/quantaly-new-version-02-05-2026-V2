@@ -114,12 +114,12 @@ export default function SettingsPage() {
       <Navbar />
       
       <main className="lg:pl-64 pt-20 min-h-screen">
-        <div className="p-4 sm:p-6 lg:p-10 max-w-6xl mx-auto space-y-10 lg:space-y-16">
+        <div className="p-4 lg:p-10 max-w-6xl mx-auto space-y-10 lg:space-y-16">
           <header className="animate-slide-up space-y-4">
             <div className="flex items-center gap-2 text-primary font-bold uppercase tracking-[0.3em] text-[9px]">
               <Sparkles className="w-3 h-3" /> Pannello di Controllo
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tighter leading-tight lg:leading-none uppercase">
+            <h1 className="text-2xl lg:text-4xl lg:text-5xl font-black tracking-tighter leading-tight lg:leading-none uppercase">
               Impostazioni <span className="text-primary neon-text italic">Sistema</span>
             </h1>
           </header>
@@ -182,7 +182,7 @@ export default function SettingsPage() {
                           value={newKey}
                           onChange={(e) => setNewKey(e.target.value)}
                           placeholder="Incolla la tua chiave gsk_..."
-                          className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm outline-none focus:border-primary transition-all font-mono"
+                          className="flex-1 bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs lg:text-sm outline-none focus:border-primary transition-all font-mono"
                         />
                         <button onClick={() => addKey(newKey)} className="p-4 bg-primary text-white rounded-2xl neon-glow hover:scale-110 transition-all active:scale-95">
                           <Plus className="w-6 h-6" />
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                         <select 
                           value={settings.rotationStrategy}
                           onChange={(e) => setSettings({...settings, rotationStrategy: e.target.value})}
-                          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-xs outline-none focus:border-primary font-bold uppercase tracking-widest cursor-pointer"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-[10px] lg:text-xs outline-none focus:border-primary font-bold uppercase tracking-widest cursor-pointer"
                         >
                           <option value="round-robin">Round Robin (Rotazione continua)</option>
                           <option value="failover">Failover (Cambia alla saturazione)</option>
@@ -247,7 +247,7 @@ export default function SettingsPage() {
                               settings.selectedModel === model.id ? "border-primary bg-primary/5" : "border-white/5 bg-white/5 opacity-50 hover:opacity-100"
                             )}
                           >
-                            <div className="font-black text-xs uppercase mb-1 group-hover:text-primary transition-colors">{model.label}</div>
+                            <div className="font-black text-[10px] lg:text-xs uppercase mb-1 group-hover:text-primary transition-colors">{model.label}</div>
                             <div className="text-[9px] text-white/30 font-mono tracking-tighter uppercase font-bold">{model.speed}</div>
                           </button>
                         ))}
@@ -285,13 +285,13 @@ export default function SettingsPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <button 
                         onClick={() => setSettings({...settings, theme: 'deep-space'})}
-                        className={cn("p-5 rounded-2xl border-2 transition-all text-center", settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50")}
+                        className={cn("p-4 lg:p-5 rounded-2xl border-2 transition-all text-center", settings.theme === 'deep-space' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50")}
                       >
                         <span className="font-black text-[10px] uppercase block">Deep Space</span>
                       </button>
                       <button 
                         onClick={() => setSettings({...settings, theme: 'solarized'})}
-                        className={cn("p-5 rounded-2xl border-2 transition-all text-center", settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50")}
+                        className={cn("p-4 lg:p-5 rounded-2xl border-2 transition-all text-center", settings.theme === 'solarized' ? "border-primary bg-primary/10" : "border-white/5 bg-white/5 opacity-50")}
                       >
                         <span className="font-black text-[10px] uppercase block">Solarized</span>
                       </button>
@@ -302,7 +302,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <div className="glass-card p-8 lg:p-10 space-y-8 lg:space-y-10 lg:sticky lg:top-24 border-primary/20 bg-primary/[0.02]">
+              <div className="glass-card p-6 lg:p-10 space-y-8 lg:space-y-10 lg:sticky lg:top-24 border-primary/20 bg-primary/[0.02]">
                 <div className="space-y-4 text-center">
                   <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-[2rem] bg-primary/20 flex items-center justify-center mx-auto text-primary neon-glow">
                     <Save className="w-8 h-8 lg:w-10 lg:h-10" />
@@ -313,7 +313,7 @@ export default function SettingsPage() {
 
                 <button 
                   onClick={handleSave}
-                  className="w-full py-5 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.05] active:scale-[0.95] transition-all flex items-center justify-center gap-3 text-sm uppercase tracking-widest shadow-[0_0_30px_rgba(255,45,120,0.3)]"
+                  className="w-full py-5 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-[1.05] active:scale-[0.95] transition-all flex items-center justify-center gap-3 text-xs lg:text-sm uppercase tracking-widest shadow-[0_0_30px_rgba(255,45,120,0.3)]"
                 >
                   Aggiorna Sistema
                 </button>

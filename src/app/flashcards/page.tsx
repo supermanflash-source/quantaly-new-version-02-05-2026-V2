@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -65,29 +64,29 @@ export default function FlashcardsPage() {
       <Sidebar />
       <Navbar />
       
-      <main className="pl-64 pt-16 min-h-screen">
-        <div className="p-8 max-w-4xl mx-auto space-y-10">
+      <main className="lg:pl-64 pt-20 min-h-screen">
+        <div className="p-4 lg:p-8 max-w-4xl mx-auto space-y-10">
           <header className="animate-slide-up">
-            <h1 className="text-3xl font-black tracking-tight mb-2">
-              Flashcard <span className="text-primary neon-text">Gen</span>
+            <h1 className="text-2xl lg:text-3xl font-black tracking-tight mb-2 uppercase">
+              Flashcard <span className="text-primary neon-text italic">Gen</span>
             </h1>
-            <p className="text-white/50 text-sm">Trasforma istantaneamente i tuoi appunti in un set di studio interattivo.</p>
+            <p className="text-white/50 text-[10px] font-bold uppercase tracking-widest">Trasforma istantaneamente i tuoi appunti in un set di studio interattivo.</p>
           </header>
 
           {cards.length === 0 ? (
-            <div className="glass-card p-8 animate-slide-up">
+            <div className="glass-card p-6 lg:p-8 animate-slide-up">
               <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Incolla qui i tuoi appunti</label>
               <textarea 
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Es: Il sistema solare è composto da 8 pianeti. Il primo è Mercurio..."
-                className="w-full h-48 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-sm"
+                className="w-full h-48 bg-white/5 border border-white/10 rounded-2xl p-6 text-white outline-none focus:border-primary transition-all resize-none mb-6 text-xs lg:text-sm"
               />
               <div className="flex justify-end">
                 <button 
                   onClick={handleGenerate}
                   disabled={isGenerating || !notes.trim()}
-                  className="px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-3 text-xs"
+                  className="w-full lg:w-auto px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-3 text-xs uppercase"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <BrainCircuit className="w-4 h-4" />}
                   Genera Set Studio
@@ -104,7 +103,7 @@ export default function FlashcardsPage() {
               </div>
 
               <div 
-                className="relative h-64 w-full perspective-1000 cursor-pointer group"
+                className="relative h-64 lg:h-80 w-full perspective-1000 cursor-pointer group"
                 onClick={() => setIsFlipped(!isFlipped)}
               >
                 <div className={cn(
@@ -112,17 +111,17 @@ export default function FlashcardsPage() {
                   isFlipped ? "rotate-y-180" : ""
                 )}>
                   {/* Front */}
-                  <div className="absolute inset-0 backface-hidden glass-card flex flex-col items-center justify-center p-8 text-center border-primary/20">
+                  <div className="absolute inset-0 backface-hidden glass-card flex flex-col items-center justify-center p-6 lg:p-10 text-center border-primary/20">
                     <span className="text-[10px] font-bold text-primary uppercase tracking-[0.4em] mb-4">Domanda</span>
-                    <h2 className="text-lg font-bold leading-relaxed">{cards[currentIndex].question}</h2>
+                    <h2 className="text-base lg:text-xl font-bold leading-relaxed">{cards[currentIndex].question}</h2>
                   </div>
                   
                   {/* Back */}
-                  <div className="absolute inset-0 backface-hidden glass-card flex flex-col items-center justify-center p-8 text-center border-emerald-500/20 rotate-y-180 bg-emerald-500/[0.02]">
+                  <div className="absolute inset-0 backface-hidden glass-card flex flex-col items-center justify-center p-6 lg:p-10 text-center border-emerald-500/20 rotate-y-180 bg-emerald-500/[0.02]">
                     <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-[0.4em] mb-4">Risposta</span>
-                    <p className="text-base text-white/90 leading-relaxed">{cards[currentIndex].answer}</p>
+                    <p className="text-sm lg:text-lg text-white/90 leading-relaxed">{cards[currentIndex].answer}</p>
                     <div className="mt-8 flex gap-4">
-                      <button className="p-3 rounded-xl bg-destructive/20 text-destructive hover:bg-destructive transition-colors">
+                      <button className="p-3 rounded-xl bg-destructive/20 text-destructive hover:bg-destructive transition-colors" onClick={(e) => { e.stopPropagation(); nextCard(); }}>
                         <X className="w-5 h-5" />
                       </button>
                       <button className="p-3 rounded-xl bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 transition-colors" onClick={(e) => { e.stopPropagation(); nextCard(); }}>
@@ -136,7 +135,7 @@ export default function FlashcardsPage() {
               <div className="flex justify-center">
                 <button 
                   onClick={nextCard}
-                  className="flex items-center gap-3 px-8 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-[10px] font-bold uppercase tracking-widest"
+                  className="w-full lg:w-auto flex items-center justify-center gap-3 px-8 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-[10px] font-bold uppercase tracking-widest"
                 >
                   Prossima Card <ArrowRight className="w-4 h-4" />
                 </button>
