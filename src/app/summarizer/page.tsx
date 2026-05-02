@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -5,11 +6,10 @@ import { Sidebar, Navbar } from '@/components/Navigation';
 import { FileText, Loader2, BookOpen, Copy, Sparkles } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { toast } from '@/hooks/use-toast';
 
 export default function SummarizerPage() {
-  const { generate, isGenerating, localModelStatus, isGroqActive } = useAI();
+  const { generate, isGenerating, isGroqActive } = useAI();
   const [text, setText] = useState('');
   const [detailLevel, setDetailLevel] = useState<'brief' | 'medium' | 'complete'>('medium');
   const [summary, setSummary] = useState<string | null>(null);
@@ -23,7 +23,11 @@ export default function SummarizerPage() {
       const result = await generate([{ role: 'user', content: promptText }], SYSTEM_PROMPTS.summarizer);
       setSummary(result);
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Errore Generazione', description: error.message });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -33,8 +37,6 @@ export default function SummarizerPage() {
       toast({ title: 'Copiato!', description: 'Il riassunto è negli appunti.' });
     }
   };
-
-  const showSetup = localModelStatus === 'idle' && !isGroqActive;
 
   return (
     <div className="min-h-screen">
@@ -51,8 +53,6 @@ export default function SummarizerPage() {
           </header>
 
           <div className="space-y-6 animate-slide-up">
-            {showSetup && <AIModelSetup />}
-
             <div className="glass-card p-6">
               <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Incolla qui il testo del libro</label>
               <textarea 
@@ -81,7 +81,7 @@ export default function SummarizerPage() {
 
                 <button 
                   onClick={handleSummarize}
-                  disabled={isGenerating || !text.trim() || (localModelStatus === 'idle' && !isGroqActive)}
+                  disabled={isGenerating || !text.trim()}
                   className="flex items-center gap-2 px-8 py-3 bg-primary text-white font-bold rounded-xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 text-[10px] uppercase tracking-tight"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}

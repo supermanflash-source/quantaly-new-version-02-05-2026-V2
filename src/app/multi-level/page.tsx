@@ -1,15 +1,16 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { Layers, Loader2, Sparkles, BookOpen, GraduationCap, Microscope } from 'lucide-react';
+import { Layers, Loader2, BookOpen, GraduationCap, Microscope } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
 
 export default function MultiLevelPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [concept, setConcept] = useState('');
   const [explanation, setExplanation] = useState<string | null>(null);
 
@@ -22,8 +23,12 @@ export default function MultiLevelPage() {
         { role: 'user', content: `Spiega questo concetto a 3 livelli di difficoltà:\n\n${concept}` }
       ], SYSTEM_PROMPTS.multiLevel);
       setExplanation(result);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -53,7 +58,7 @@ export default function MultiLevelPage() {
                 />
                 <button 
                   onClick={handleGenerate}
-                  disabled={isGenerating || !concept.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !concept.trim()}
                   className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-3 px-8 py-4 bg-primary text-white font-black rounded-2xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 text-[11px] uppercase"
                 >
                   {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Layers className="w-5 h-5" />}
@@ -61,8 +66,6 @@ export default function MultiLevelPage() {
                 </button>
               </div>
             </div>
-
-            {localModelStatus === 'idle' && <AIModelSetup />}
 
             {explanation && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-slide-up">

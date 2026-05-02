@@ -3,14 +3,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { Zap, Send, Loader2, User, Bot, Award, AlertCircle, RefreshCcw } from 'lucide-react';
+import { Zap, Send, Loader2, User, Bot, Award, RefreshCcw } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
 
 export default function ExamSimulatorPage() {
-  const { stream, generate, isGenerating, localModelStatus } = useAI();
+  const { stream, generate, isGenerating } = useAI();
   const [step, setStep] = useState<'upload' | 'exam' | 'report'>('upload');
   const [material, setMaterial] = useState('');
   const [messages, setMessages] = useState<{role: 'user' | 'model', content: string}[]>([]);
@@ -24,13 +24,17 @@ export default function ExamSimulatorPage() {
   const startExam = async () => {
     if (!material.trim() || isGenerating) return;
     try {
-      setStep('exam');
       const firstQuestion = await generate([
         { role: 'user', content: `Ho studiato questo materiale: ${material}. Inizia l'interrogazione facendomi la prima domanda.` }
       ], SYSTEM_PROMPTS.simulator);
+      setStep('exam');
       setMessages([{ role: 'model', content: firstQuestion }]);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -41,17 +45,25 @@ export default function ExamSimulatorPage() {
     const newHistory = [...messages, { role: 'user' as const, content: userMsg }];
     setMessages(newHistory);
 
-    let fullResponse = '';
-    await stream(
-      newHistory,
-      SYSTEM_PROMPTS.simulator,
-      (chunk) => {
-        fullResponse += chunk;
-      },
-      () => {
-        setMessages([...newHistory, { role: 'model', content: fullResponse }]);
-      }
-    );
+    try {
+      let fullResponse = '';
+      await stream(
+        newHistory,
+        SYSTEM_PROMPTS.simulator,
+        (chunk) => {
+          fullResponse += chunk;
+        },
+        () => {
+          setMessages([...newHistory, { role: 'model', content: fullResponse }]);
+        }
+      );
+    } catch (err: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Errore Generazione', 
+        description: 'Il motore AI ha riscontrato un problema.' 
+      });
+    }
   };
 
   const finishExam = async () => {
@@ -75,8 +87,6 @@ export default function ExamSimulatorPage() {
                   <p className="text-white/50 text-sm">Mettiti alla prova con un professore AI che ti interroga sui tuoi appunti.</p>
                 </header>
 
-                {localModelStatus === 'idle' && <AIModelSetup />}
-
                 <div className="glass-card p-8">
                   <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Materiale di Studio</label>
                   <textarea 
@@ -88,7 +98,7 @@ export default function ExamSimulatorPage() {
                   <div className="flex justify-end">
                     <button 
                       onClick={startExam}
-                      disabled={isGenerating || !material.trim() || localModelStatus === 'idle'}
+                      disabled={isGenerating || !material.trim()}
                       className="px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-105 active:scale-95 transition-all flex items-center gap-3 text-xs"
                     >
                       {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}

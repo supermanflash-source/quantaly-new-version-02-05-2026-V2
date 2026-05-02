@@ -6,10 +6,10 @@ import { Sidebar, Navbar } from '@/components/Navigation';
 import { Calculator, Loader2, Info } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
+import { toast } from '@/hooks/use-toast';
 
 export default function MathSolverPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [problem, setProblem] = useState('');
   const [solution, setSolution] = useState<string | null>(null);
 
@@ -22,8 +22,12 @@ export default function MathSolverPage() {
         { role: 'user', content: `Risolvi questo problema passo dopo passo, spiegando bene ogni passaggio e usando KaTeX per le formule: ${problem}` }
       ], SYSTEM_PROMPTS.math);
       setSolution(result);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -42,8 +46,6 @@ export default function MathSolverPage() {
           </header>
 
           <div className="space-y-6 animate-slide-up">
-            {localModelStatus === 'idle' && <AIModelSetup />}
-
             <div className="glass-card p-6">
               <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Testo del problema</label>
               <textarea 
@@ -56,7 +58,7 @@ export default function MathSolverPage() {
               <div className="flex justify-end">
                 <button 
                   onClick={handleSolve}
-                  disabled={isGenerating || !problem.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !problem.trim()}
                   className="flex items-center gap-2 px-8 py-3 bg-primary text-white font-bold rounded-xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 text-xs"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calculator className="w-4 h-4" />}

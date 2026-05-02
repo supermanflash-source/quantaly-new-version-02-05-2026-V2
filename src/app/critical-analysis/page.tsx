@@ -1,15 +1,15 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { SearchCode, Loader2, Sparkles, AlertTriangle, Eye, ShieldAlert } from 'lucide-react';
+import { Loader2, AlertTriangle, Eye, ShieldAlert, Sparkles } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { toast } from '@/hooks/use-toast';
 
 export default function CriticalAnalysisPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [text, setText] = useState('');
   const [analysis, setAnalysis] = useState<string | null>(null);
 
@@ -23,7 +23,11 @@ export default function CriticalAnalysisPage() {
       ], SYSTEM_PROMPTS.criticalAnalysis);
       setAnalysis(result);
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Errore', description: error.message });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -53,7 +57,7 @@ export default function CriticalAnalysisPage() {
               <div className="flex justify-end">
                 <button 
                   onClick={handleAnalyze}
-                  disabled={isGenerating || !text.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !text.trim()}
                   className="flex items-center gap-3 px-10 py-4 bg-destructive text-white font-black rounded-2xl shadow-[0_0_30px_rgba(239,68,68,0.2)] hover:scale-[1.03] transition-all disabled:opacity-50 text-[11px] uppercase tracking-widest"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldAlert className="w-4 h-4" />}
@@ -61,8 +65,6 @@ export default function CriticalAnalysisPage() {
                 </button>
               </div>
             </div>
-
-            {localModelStatus === 'idle' && <AIModelSetup />}
 
             {analysis && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-slide-up">

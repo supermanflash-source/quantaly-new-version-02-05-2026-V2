@@ -1,15 +1,16 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { Network, Loader2, Sparkles, Share2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Network, Loader2, Share2, ZoomIn, ZoomOut, Sparkles } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function ConceptMapsPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [text, setText] = useState('');
   const [mapData, setMapData] = useState<string | null>(null);
 
@@ -23,7 +24,11 @@ export default function ConceptMapsPage() {
       ], SYSTEM_PROMPTS.conceptMap);
       setMapData(result);
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Errore', description: error.message });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -53,15 +58,13 @@ export default function ConceptMapsPage() {
                 />
                 <button 
                   onClick={handleGenerate}
-                  disabled={isGenerating || !text.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !text.trim()}
                   className="w-full flex items-center justify-center gap-3 py-4 bg-accent text-accent-foreground font-black rounded-xl hover:scale-[1.02] transition-all disabled:opacity-50 text-[11px] uppercase"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Network className="w-4 h-4" />}
                   Genera Albero Logico
                 </button>
               </div>
-              
-              {localModelStatus === 'idle' && <AIModelSetup />}
             </div>
 
             <div className="lg:col-span-8">
@@ -83,6 +86,7 @@ export default function ConceptMapsPage() {
                     <div className="animate-slide-up">
                       {mapData.split('\n').map((line, i) => {
                         const depth = line.search(/\S/);
+                        if (line.trim() === '') return null;
                         return (
                           <div key={i} className="flex items-center gap-4 mb-3" style={{ paddingLeft: `${depth * 20}px` }}>
                             {depth > 0 && <div className="w-4 h-px bg-accent/30" />}

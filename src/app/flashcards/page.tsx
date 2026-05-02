@@ -6,8 +6,8 @@ import { Sidebar, Navbar } from '@/components/Navigation';
 import { BrainCircuit, Loader2, ArrowRight, RotateCcw, Check, X } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { cn } from '@/lib/utils';
+import { toast } from '@/hooks/use-toast';
 
 interface Card {
   question: string;
@@ -15,7 +15,7 @@ interface Card {
 }
 
 export default function FlashcardsPage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [notes, setNotes] = useState('');
   const [cards, setCards] = useState<Card[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -39,11 +39,17 @@ export default function FlashcardsPage() {
         })
         .filter(c => c.question && c.answer);
 
+      if (parsedCards.length === 0) throw new Error("Formato risposta non valido");
+
       setCards(parsedCards);
       setCurrentIndex(0);
       setIsFlipped(false);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -68,8 +74,6 @@ export default function FlashcardsPage() {
             <p className="text-white/50 text-sm">Trasforma istantaneamente i tuoi appunti in un set di studio interattivo.</p>
           </header>
 
-          {localModelStatus === 'idle' && <AIModelSetup />}
-
           {cards.length === 0 ? (
             <div className="glass-card p-8 animate-slide-up">
               <label className="block text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mb-4">Incolla qui i tuoi appunti</label>
@@ -82,7 +86,7 @@ export default function FlashcardsPage() {
               <div className="flex justify-end">
                 <button 
                   onClick={handleGenerate}
-                  disabled={isGenerating || !notes.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !notes.trim()}
                   className="px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-105 active:scale-95 transition-all disabled:opacity-50 flex items-center gap-3 text-xs"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <BrainCircuit className="w-4 h-4" />}

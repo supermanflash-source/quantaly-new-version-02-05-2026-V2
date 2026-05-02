@@ -1,15 +1,15 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Sidebar, Navbar } from '@/components/Navigation';
-import { ListFilter, Loader2, Copy, Sparkles, CheckCircle, FileSignature } from 'lucide-react';
+import { ListFilter, Loader2, Sparkles, FileSignature } from 'lucide-react';
 import { useAI } from '@/hooks/useAI';
 import { SYSTEM_PROMPTS } from '@/lib/ai-router';
-import { AIModelSetup } from '@/components/AIModelSetup';
 import { toast } from '@/hooks/use-toast';
 
 export default function TeacherModePage() {
-  const { generate, isGenerating, localModelStatus } = useAI();
+  const { generate, isGenerating } = useAI();
   const [text, setText] = useState('');
   const [result, setResult] = useState<string | null>(null);
 
@@ -23,7 +23,6 @@ export default function TeacherModePage() {
       ], SYSTEM_PROMPTS.teacherMode);
       setResult(result);
       
-      // Salva progresso locale (Teacher Mode)
       const registry = JSON.parse(localStorage.getItem('quantaly-registry') || '[]');
       registry.push({ 
         tool: 'Teacher Mode', 
@@ -32,7 +31,11 @@ export default function TeacherModePage() {
       });
       localStorage.setItem('quantaly-registry', JSON.stringify(registry.slice(-10)));
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Errore', description: error.message });
+      toast({ 
+        variant: 'destructive', 
+        title: 'Motore AI non pronto', 
+        description: 'Attiva l\'AI locale o inserisci una chiave Groq nelle Impostazioni.' 
+      });
     }
   };
 
@@ -51,8 +54,6 @@ export default function TeacherModePage() {
           </header>
 
           <div className="space-y-6 animate-slide-up">
-            {localModelStatus === 'idle' && <AIModelSetup />}
-
             <div className="glass-card p-8">
               <label className="block text-[10px] font-black text-white/30 uppercase tracking-[0.3em] mb-4">Materiale della Lezione</label>
               <textarea 
@@ -64,7 +65,7 @@ export default function TeacherModePage() {
               <div className="flex justify-end">
                 <button 
                   onClick={handleGenerate}
-                  disabled={isGenerating || !text.trim() || localModelStatus === 'idle'}
+                  disabled={isGenerating || !text.trim()}
                   className="flex items-center gap-3 px-10 py-4 bg-primary text-white font-bold rounded-2xl neon-glow hover:scale-[1.03] active:scale-[0.97] transition-all disabled:opacity-50 text-[11px] uppercase tracking-widest"
                 >
                   {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSignature className="w-4 h-4" />}
