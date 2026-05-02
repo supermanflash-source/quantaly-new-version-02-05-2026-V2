@@ -1,0 +1,26 @@
+
+{
+  "name": "Quantaly AI Study Studio",
+  "short_name": "Quantaly",
+  "description": "Piattaforma AI Browser-Native per lo studio avanzato.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#FF2D78",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "portrait-primary",
+  "categories": ["education", "productivity"]
+}
