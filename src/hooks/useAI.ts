@@ -44,17 +44,19 @@ export function useAI() {
   const [isGroqActive, setIsGroqActive] = useState(false);
   const abortRef = useRef(false);
 
+  const checkGroqStatus = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
+      setIsGroqActive(settings.aiMode === 'cloud' && settings.apiKeys?.length > 0);
+    }
+  }, []);
+
   useEffect(() => {
     const handler = (newState: any) => setState(newState);
     listeners.add(handler);
     
     setWebGPUSupported(isWebGPUSupported());
-    
-    // Rileva se Groq è attivo
-    if (typeof window !== 'undefined') {
-      const settings = JSON.parse(localStorage.getItem('quantaly-settings') || '{}');
-      setIsGroqActive(settings.aiMode === 'cloud' && settings.apiKeys?.length > 0);
-    }
+    checkGroqStatus();
     
     // Sincronizzazione iniziale se l'engine esiste già
     const engine = getEngineInstance();
@@ -66,7 +68,7 @@ export function useAI() {
     return () => {
       listeners.delete(handler);
     };
-  }, []);
+  }, [checkGroqStatus]);
 
   const activateLocalModel = useCallback(async (modelKey: string | null = null) => {
     globalStatus = 'detecting';
@@ -108,7 +110,7 @@ export function useAI() {
   const stream = useCallback(async (
     messages: any[],
     systemPrompt: string = QUANTALY_SYSTEM,
-    onChunk: (chunk: string) => void = () => {},
+    onChunk: (chunk: string = "") => void = () => {},
     onDone: () => void = () => {}
   ) => {
     setIsGenerating(true);
@@ -156,7 +158,7 @@ export function useAI() {
     downloadText: state.text,
     selectedModel: state.model,
     webGPUSupported,
-    isGroqActive, // Nuovo flag per sapere se Groq è configurato
+    isGroqActive,
     isGenerating,
     error,
     activateLocalModel,
